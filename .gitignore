@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.svelte-kit/
+_pw/
+
+# 기업조사 자료 (비공개)
+*.txt
+DH일렉 기업 정보 조사.md
+Export.md
+
+# 내부 설계/계획 문서 (비공개)
+docs/
