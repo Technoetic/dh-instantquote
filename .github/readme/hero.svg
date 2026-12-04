@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="260" viewBox="0 0 840 260" role="img">
+  <title>DH InstantQuote — RFQ 한 줄이면 — 설계사양 · BOM · 견적 · 납기가 한 화면에</title>
+  <defs><linearGradient id="heroBar" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#22D3EE"/><stop offset="50%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#C77B3B"/></linearGradient><linearGradient id="heroGlow" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#22D3EE" stop-opacity="0.14"/><stop offset="55%" stop-color="#F59E0B" stop-opacity="0.10"/><stop offset="100%" stop-color="#0B0F1A" stop-opacity="0"/></linearGradient></defs>
+  <rect width="840" height="260" rx="14" fill="#0B0F1A" stroke="#27304A" stroke-width="1.5"/>
+  <rect width="840" height="260" rx="14" fill="url(#heroGlow)"/>
+  <line x1="40" y1="6" x2="40" y2="254" stroke="#172038" stroke-width="1"/>
+  <line x1="88" y1="6" x2="88" y2="254" stroke="#172038" stroke-width="1"/>
+  <line x1="136" y1="6" x2="136" y2="254" stroke="#172038" stroke-width="1"/>
+  <line x1="184" y1="6" x2="184" y2="254" stroke="#172038" stroke-width="1"/>
+  <line x1="232" y1="6" x2="232" y2="254" stroke="#172038" stroke-width="1"/>
+  <line x1="280" y1="6" x2="280" y2="254" stroke="#172038" stroke-width="1"/>
+  <line x1="328" y1="6" x2="328" y2="254" stroke="#172038" stroke-width="1"/>
+  <line x1="376" y1="6" x2="376" y2="254" stroke="#172038" stroke-width="1"/>
+  <line x1="424" y1="6" x2="424" y2="254" stroke="#172038" stroke-width="1"/>
+  <line x1="472" y1="6" x2="472" y2="254" stroke="#172038" stroke-width="1"/>
+  <line x1="520" y1="6" x2="520" y2="254" stroke="#172038" stroke-width="1"/>
+  <line x1="568" y1="6" x2="568" y2="254" stroke="#172038" stroke-width="1"/>
+  <line x1="616" y1="6" x2="616" y2="254" stroke="#172038" stroke-width="1"/>
+  <line x1="664" y1="6" x2="664" y2="254" stroke="#172038" stroke-width="1"/>
+  <line x1="712" y1="6" x2="712" y2="254" stroke="#172038" stroke-width="1"/>
+  <line x1="760" y1="6" x2="760" y2="254" stroke="#172038" stroke-width="1"/>
+  <line x1="808" y1="6" x2="808" y2="254" stroke="#172038" stroke-width="1"/>
+  <line x1="6" y1="40" x2="834" y2="40" stroke="#172038" stroke-width="1"/>
+  <line x1="6" y1="88" x2="834" y2="88" stroke="#172038" stroke-width="1"/>
+  <line x1="6" y1="136" x2="834" y2="136" stroke="#172038" stroke-width="1"/>
+  <line x1="6" y1="184" x2="834" y2="184" stroke="#172038" stroke-width="1"/>
+  <line x1="6" y1="232" x2="834" y2="232" stroke="#172038" stroke-width="1"/>
+  <defs><clipPath id="clipCard"><rect width="840" height="260" rx="14"/></clipPath></defs><rect x="0" y="0" width="840" height="6" rx="3" fill="url(#heroBar)" clip-path="url(#clipCard)"/>
+  <circle cx="734" cy="112" r="76" fill="none" stroke="#22D3EE" stroke-width="2" stroke-opacity="0.35" stroke-dasharray="16 8"/>
+  <circle cx="734" cy="112" r="52" fill="none" stroke="#F59E0B" stroke-width="3" stroke-opacity="0.6" stroke-dasharray="24 8"/>
+  <circle cx="734" cy="112" r="28" fill="none" stroke="#C77B3B" stroke-width="3" stroke-opacity="0.85"/>
+  <circle cx="734" cy="112" r="8" fill="#22D3EE"/>
+  <text x="42" y="54" fill="#22D3EE" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="1.5">변압기 제조사를 위한 AI 견적 엔진 · 컨셉 데모</text>
+  <text x="42" y="114" fill="#F8FAFC" font-family="ui-sans-serif, system-ui, Segoe UI, Arial, sans-serif" font-size="40" font-weight="800">DH InstantQuote</text>
+  <text x="42" y="154" fill="#CBD5E1" font-family="ui-sans-serif, system-ui, Segoe UI, Arial, sans-serif" font-size="17">RFQ 한 줄이면 — 설계사양 · BOM · 견적 · 납기가 한 화면에</text>
+  <rect x="42" y="198" width="98" height="30" rx="6" fill="#00F5D4"/><text x="91.0" y="218" text-anchor="middle" fill="#0B0F1A" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">SVELTE 5</text>
+  <rect x="152" y="198" width="179" height="30" rx="6" fill="#FF2E93"/><text x="241.5" y="218" text-anchor="middle" fill="#0B0F1A" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">PIXI.JS 8 · WEBGL</text>
+  <rect x="343" y="198" width="107" height="30" rx="6" fill="#C8FF00"/><text x="396.5" y="218" text-anchor="middle" fill="#0B0F1A" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">ECHARTS 5</text>
+  <rect x="462" y="198" width="84" height="30" rx="6" fill="#FFBB54"/><text x="504.0" y="218" text-anchor="middle" fill="#0B0F1A" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">VITE 5</text>
+  <rect x="558" y="198" width="116" height="30" rx="6" fill="#C084FC"/><text x="616.0" y="218" text-anchor="middle" fill="#0B0F1A" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">TYPESCRIPT</text>
+  <rect x="686" y="198" width="134" height="30" rx="6" fill="#38BDF8"/><text x="753.0" y="218" text-anchor="middle" fill="#0B0F1A" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">GITHUB PAGES</text>
+</svg>
