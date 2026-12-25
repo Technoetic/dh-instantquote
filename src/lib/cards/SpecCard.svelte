@@ -21,7 +21,10 @@
 <div class="card viz-card">
   <div class="hd"><span><span class="no">01</span> 설계사양 <span class="note mono">샘플</span></span></div>
   <div class="body">
-    <div class="cut" bind:this={canvasEl}></div>
+    <figure>
+      <div class="cut" bind:this={canvasEl}></div>
+      <figcaption>몰드 변압기 단면 · 통전 개념도(예시)</figcaption>
+    </figure>
     <div class="specs">
       {#each spec.items as it}
         <div class="row"><span class="k">{it.label}</span><span class="v mono">{it.value}</span></div>
@@ -34,9 +37,11 @@
 </div>
 
 <style>
-  .card { overflow: hidden; }
-  .body { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 18px; }
-  .cut { height: 272px; border-radius: 10px; overflow: hidden; }   /* 아래쪽 '개념도' 설명까지 보이는 높이 */
+  .card { overflow: hidden; container-type: inline-size; }
+  .body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 18px; }
+  figure { margin: 0; }
+  .cut { height: 244px; border-radius: 10px; overflow: hidden; }
+  figcaption { margin-top: 8px; font-size: 12px; color: var(--text-dim); text-align: center; }
   .specs { display: flex; flex-direction: column; gap: 8px; }
   .row { display: flex; justify-content: space-between; font-size: 13px;
     padding: 6px 0; border-bottom: 1px dashed var(--panel-line); }
@@ -44,4 +49,7 @@
   .opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .badge { font-size: 11px; color: var(--cyan); border: 1px solid var(--cyan-dim);
     background: rgba(34,211,238,0.08); padding: 3px 9px; border-radius: 999px; }
+
+  /* 휴대폰 폭: 그림 아래에 사양을 놓는다 */
+  @container (max-width: 400px) { .body { grid-template-columns: minmax(0, 1fr); } }
 </style>

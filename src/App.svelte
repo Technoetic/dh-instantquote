@@ -52,5 +52,6 @@
   .hero h2 { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.4; }
   .hero .accent { color: var(--cyan); }
   .hero p { color: var(--text-dim); margin: 14px auto 0; max-width: 720px; font-size: 15px; line-height: 1.7; }
-  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  /* 한 줄로 놓일 때는 카드마다 제 높이를 쓴다 */
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; grid-auto-rows: auto; } }
 </style>

@@ -42,6 +42,7 @@
       animation: !prefersReducedMotion.current, animationDuration: 750, animationEasing: 'cubicOut',
       series: [{
         type: 'treemap', roam: false, nodeClick: false, breadcrumb: { show: false },
+        width: '100%', height: '100%',   // 기본값은 80%라 좁은 카드에서 이름이 잘린다
         label: {
           show: true, color: '#F2F8FD', fontWeight: 700, fontFamily: 'Pretendard', fontSize: 13,
           textBorderColor: 'rgba(11,18,32,0.55)', textBorderWidth: 3,
@@ -49,7 +50,7 @@
         itemStyle: { borderColor: '#0B1220', borderWidth: 2, gapWidth: 3, borderRadius: 4 },
         emphasis: { itemStyle: { borderColor: '#22D3EE', borderWidth: 2 } },
         data: bom.map(b => ({
-          name: `${b.name}\n${b.value}%`, value: b.value,
+          name: `${b.name.replace(' (', '\n(')}\n${b.value}%`, value: b.value,   // 좁은 칸에서도 자재 이름이 잘리지 않게 줄을 나눈다
           label: b.name, material: b.material,
           itemStyle: { color: grad(MATERIAL_COLORS[b.material]) },
         })),

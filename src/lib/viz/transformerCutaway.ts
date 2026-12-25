@@ -1,4 +1,4 @@
-import { Application, Container, Graphics, Text, BlurFilter } from 'pixi.js'
+import { Application, Container, Graphics, BlurFilter } from 'pixi.js'
 import { createCockpitBackdrop } from './cockpitBackdrop'
 import type { SpecResult } from '../data/rfqPresets'
 
@@ -22,7 +22,11 @@ export async function mountCutaway(el: HTMLElement, spec: SpecResult, still = fa
   app.stage.addChild(backdrop.container)
   backdrop.boot()
 
+  // 단면도는 폭 256px로 그린다. 자리가 더 좁으면 양쪽이 잘리지 않게 줄인다
   const stage = new Container()
+  stage.pivot.set(cx, cy)
+  stage.position.set(cx, cy)
+  stage.scale.set(Math.min(1, W / 264))
   app.stage.addChild(stage)
 
   // --- 절연등급/냉각 파싱 (열지도용) ---
@@ -138,13 +142,6 @@ export async function mountCutaway(el: HTMLElement, spec: SpecResult, still = fa
   bushGlow.blendMode = 'add'
   live.addChild(bushGlow)
 
-  const cap = new Text({
-    text: '몰드 변압기 단면 · 통전 개념도(예시)',
-    style: { fill: 0x7C8BA1, fontSize: 12, fontFamily: 'JetBrains Mono, Pretendard, Malgun Gothic, monospace' },
-  })
-  cap.anchor.set(0.5, 0); cap.x = cx; cap.y = cy + 118; cap.alpha = 0
-  stage.addChild(cap)
-
   // 권선 타원 경로 샘플 (반경 기준 중간 링)
   const windPoint = (side: number, t: number) => {
     const ox = cx + side * 62
@@ -167,7 +164,6 @@ export async function mountCutaway(el: HTMLElement, spec: SpecResult, still = fa
       c.alpha = eased
       c.scale.set(0.9 + 0.1 * eased)
     })
-    cap.alpha = Math.min(1, Math.max(0, (t - completeT + 200) / 400))
 
     // 활선 페이즈
     if (t > completeT) {
