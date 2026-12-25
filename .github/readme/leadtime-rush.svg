@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="840" height="430" viewBox="0 0 840 430" role="img">
-  <title>긴급 18일 · 데이터센터</title>
+  <title>긴급 18일(샘플) · 데이터센터 예시</title>
   <rect width="840" height="430" rx="12" fill="#0B0F1A" stroke="#27304A" stroke-width="1.5"/>
   <defs><clipPath id="clipCard"><rect width="840" height="430" rx="12"/></clipPath></defs><rect x="0" y="0" width="840" height="5" rx="2" fill="#D97706" clip-path="url(#clipCard)"/>
-  <text x="26" y="38" fill="#F8FAFC" font-family="ui-sans-serif, system-ui, Segoe UI, Arial, sans-serif" font-size="19" font-weight="700">긴급 18일 · 데이터센터</text>
+  <text x="26" y="38" fill="#F8FAFC" font-family="ui-sans-serif, system-ui, Segoe UI, Arial, sans-serif" font-size="19" font-weight="700">긴급 18일(샘플) · 데이터센터 예시</text>
   <text x="814" y="38" text-anchor="end" fill="#D97706" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" font-weight="700">공정 × 일 (1–25) · 토글 &#x27;긴급 3주&#x27;</text>
   <text x="147.2" y="70" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, Consolas, monospace" font-size="11">1</text>
   <text x="256.4" y="70" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, Consolas, monospace" font-size="11">5</text>

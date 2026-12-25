@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="336" viewBox="0 0 800 336" role="img">
-  <title>공정 종료일 · 표준 vs 긴급</title>
+  <title>공정 종료일(샘플) · 표준과 긴급</title>
   <rect width="800" height="336" rx="12" fill="#0B0F1A" stroke="#27304A" stroke-width="1.5"/>
   <defs><clipPath id="clipCard"><rect width="800" height="336" rx="12"/></clipPath></defs><rect x="0" y="0" width="800" height="5" rx="2" fill="#0891B2" clip-path="url(#clipCard)"/>
-  <text x="26" y="38" fill="#F8FAFC" font-family="ui-sans-serif, system-ui, Segoe UI, Arial, sans-serif" font-size="19" font-weight="700">공정 종료일 · 표준 vs 긴급</text>
+  <text x="26" y="38" fill="#F8FAFC" font-family="ui-sans-serif, system-ui, Segoe UI, Arial, sans-serif" font-size="19" font-weight="700">공정 종료일(샘플) · 표준과 긴급</text>
   <text x="774" y="38" text-anchor="end" fill="#0891B2" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" font-weight="700">예시 3종 · 단위 일</text>
   <text x="187" y="88" text-anchor="end" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">데이터센터 · 표준</text>
   <rect x="199" y="70" width="471" height="26" rx="6" fill="#131621"/>
