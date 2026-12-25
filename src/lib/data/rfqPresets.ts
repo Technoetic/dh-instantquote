@@ -9,7 +9,6 @@ export interface QuoteResult {
   marginPct: number            // 기준 마진율(%)
 }
 export interface LeadtimeStage { name: string; start: number; days: number } // start=착수일(offset)
-// 공정의 일수와 단추에 적는 주 수(standardWeeks·rushWeeks)는 따로 적어 둔 샘플이다. 서로 환산되지 않는다
 export interface LeadtimeResult { standard: LeadtimeStage[]; rush: LeadtimeStage[]; standardWeeks: number; rushWeeks: number }
 export interface RfqPreset {
   key: string
@@ -22,7 +21,7 @@ export interface RfqPreset {
   leadtime: LeadtimeResult
 }
 
-// 화면에 나오는 값은 모두 미리 적어 둔 샘플이다.
+// 화면에 나오는 값은 모두 미리 적어 둔 샘플이다. 공정의 일수와 주 수(standardWeeks·rushWeeks)는 따로 적어서 서로 환산되지 않는다.
 export const RFQ_PRESETS: RfqPreset[] = [
   {
     key: 'datacenter',
