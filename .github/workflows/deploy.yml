@@ -1,6 +1,6 @@
 name: Deploy to GitHub Pages
 
-# 풀 리퀘스트는 시험과 빌드만 한다. 배포는 main 브랜치에서만 한다
+# 풀 리퀘스트는 타입 검사, 시험, 빌드만 한다. 배포는 main 브랜치에서만 한다
 on:
   push:
     branches: [main]
@@ -28,6 +28,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm run check
       - run: npm test
       - run: npm run build
       - if: github.ref == 'refs/heads/main'

@@ -54,7 +54,7 @@
       </tbody>
     </table>
   </div>
-  <p class="units">그림의 일수와 단추의 주 수는 따로 적어 둔 샘플이라 서로 환산되지 않습니다.</p>
+  <p class="units">그림의 일수는 주 5일로 센 작업일이며 샘플입니다.</p>
 </div>
 
 <style>

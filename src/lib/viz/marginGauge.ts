@@ -17,7 +17,11 @@ const angFor = (m: number) => {
 
 interface Spark { x: number; y: number; vx: number; vy: number; life: number; color: number }
 
-/** still이면 바늘이 흔들리지 않고 값이 바뀔 때 한 번만 다시 그린다(움직임 줄이기). */
+// 값이 바뀐 뒤 이 시간이 지나면 바늘을 제자리에 두고 멈춘다(WCAG 2.2.2: 5초 안). 보통은 그보다 먼저 멈춘다
+const MOVE_MS = 4500
+const REST = 0.005   // 바늘이 목표에 이만큼(%p) 가까워지고 느려지면 멈춘 것으로 본다
+
+/** 값이 바뀔 때만 움직이고 멈춘 뒤에는 다시 그리지 않는다. still이면 바늘이 흔들리지 않고 값이 바뀔 때 한 번만 다시 그린다(움직임 줄이기). */
 export async function mountGauge(el: HTMLElement, still = false): Promise<GaugeHandle> {
   const app = new Application()
   await app.init({ backgroundAlpha: 0, antialias: true, resizeTo: el, resolution: 2, autoDensity: true })
@@ -96,6 +100,7 @@ export async function mountGauge(el: HTMLElement, still = false): Promise<GaugeH
   let cur = 8
   let vel = 0
   let prevForCross = 8
+  let since = 0   // 값이 바뀐 뒤 지난 시간(ms)
 
   function emitSparks(ang: number, color: number) {
     const tipX = cx + Math.cos(ang) * (R - 18)
@@ -166,14 +171,18 @@ export async function mountGauge(el: HTMLElement, still = false): Promise<GaugeH
 
   if (still) app.ticker.stop()
   else app.ticker.add((t) => {
-    const dt = t.deltaMS
-    backdrop.tick(dt)
+    const dt = t.elapsedMS   // deltaMS는 느린 기기에서 100ms로 잘려 실제 시간보다 늦게 간다
+    since += dt
+    const timeUp = since >= MOVE_MS
+    const backdropMoving = backdrop.tick(dt)
 
     // 스프링 (언더댐핑)
     const k = 0.12, damp = 0.78
     vel += (target - cur) * k
     vel *= damp
     cur += vel
+    const rested = timeUp || (Math.abs(target - cur) < REST && Math.abs(vel) < REST)
+    if (rested) { cur = target; vel = 0 }
 
     // 임계 교차 감지 → 스파크
     for (const thr of [4, 8]) {
@@ -189,7 +198,7 @@ export async function mountGauge(el: HTMLElement, still = false): Promise<GaugeH
     // 스파크 업데이트
     for (const p of sparkPool) {
       if (p.s.life <= 0) continue
-      p.s.life -= dt / 500
+      p.s.life = timeUp ? 0 : p.s.life - dt / 500
       p.s.vy += 0.06
       p.s.x += p.s.vx
       p.s.y += p.s.vy
@@ -198,14 +207,18 @@ export async function mountGauge(el: HTMLElement, still = false): Promise<GaugeH
     }
 
     render()
+    if (rested && !backdropMoving && sparkPool.every(p => p.s.life <= 0)) app.ticker.stop()   // 이번 장면까지는 그려진다
   })
 
   function update(marginPct: number) {
-    target = marginPct
     if (still) {
-      cur = marginPct
+      cur = target = marginPct
       render()
       app.render()
+    } else if (marginPct !== target) {
+      target = marginPct
+      since = 0
+      app.ticker.start()   // 멈춰 있었다면 다시 움직인다
     }
   }
   update(8)

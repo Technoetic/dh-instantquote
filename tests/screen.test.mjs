@@ -123,7 +123,7 @@ test('카드 네 장의 금액, 비중, 납기에 샘플 표시가 붙는다', a
 
     const leadtimeCard = await draw('/src/lib/cards/LeadtimeCard.svelte', { leadtime })
     assert.ok(leadtimeCard.text.startsWith(`04 납기 시나리오 샘플 표준 ${leadtime.standardWeeks}주 긴급 ${leadtime.rushWeeks}주 `), leadtimeCard.text)
-    assert.ok(leadtimeCard.text.endsWith('그림의 일수와 단추의 주 수는 따로 적어 둔 샘플이라 서로 환산되지 않습니다.'), leadtimeCard.text)
+    assert.ok(leadtimeCard.text.endsWith('그림의 일수는 주 5일로 센 작업일이며 샘플입니다.'), leadtimeCard.text)
   }
 })
 

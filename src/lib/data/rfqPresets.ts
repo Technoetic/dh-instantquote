@@ -8,7 +8,7 @@ export interface QuoteResult {
   low: number; high: number    // 견적 범위 (만원)
   marginPct: number            // 기준 마진율(%)
 }
-export interface LeadtimeStage { name: string; start: number; days: number } // start=착수일(offset)
+export interface LeadtimeStage { name: string; start: number; days: number } // start=착수일(offset), days=작업일(주 5일)
 export interface LeadtimeResult { standard: LeadtimeStage[]; rush: LeadtimeStage[]; standardWeeks: number; rushWeeks: number }
 export interface RfqPreset {
   key: string
@@ -21,7 +21,7 @@ export interface RfqPreset {
   leadtime: LeadtimeResult
 }
 
-// 화면에 나오는 값은 모두 미리 적어 둔 샘플이다. 공정의 일수와 주 수(standardWeeks·rushWeeks)는 따로 적어서 서로 환산되지 않는다.
+// 화면에 나오는 값은 모두 미리 적어 둔 샘플이다. 공정의 일수는 주 5일로 센 작업일이라, 마지막 공정이 끝나는 날은 주 수(standardWeeks·rushWeeks)에 5를 곱한 값이다.
 export const RFQ_PRESETS: RfqPreset[] = [
   {
     key: 'datacenter',
@@ -59,13 +59,13 @@ export const RFQ_PRESETS: RfqPreset[] = [
         { name: '출하', start: 24, days: 1 },
       ],
       rush: [
-        { name: '권선', start: 0, days: 5 },
-        { name: '진공주형', start: 5, days: 3 },
-        { name: '경화', start: 8, days: 2 },
-        { name: '코어적층', start: 5, days: 4 },
-        { name: '총조립', start: 11, days: 4 },
-        { name: '전수시험', start: 15, days: 2 },
-        { name: '출하', start: 17, days: 1 },
+        { name: '권선', start: 0, days: 4 },
+        { name: '진공주형', start: 4, days: 3 },
+        { name: '경화', start: 7, days: 2 },
+        { name: '코어적층', start: 4, days: 4 },
+        { name: '총조립', start: 9, days: 3 },
+        { name: '전수시험', start: 12, days: 2 },
+        { name: '출하', start: 14, days: 1 },
       ],
       standardWeeks: 5, rushWeeks: 3,
     },
@@ -97,22 +97,22 @@ export const RFQ_PRESETS: RfqPreset[] = [
     quote: { low: 2680, high: 2960, marginPct: 9.1 },
     leadtime: {
       standard: [
-        { name: '권선', start: 0, days: 6 },
-        { name: '진공주형', start: 6, days: 3 },
-        { name: '경화', start: 9, days: 3 },
-        { name: '코어적층', start: 6, days: 5 },
-        { name: '총조립', start: 13, days: 5 },
-        { name: '전수시험', start: 18, days: 3 },
-        { name: '출하', start: 21, days: 1 },
+        { name: '권선', start: 0, days: 5 },
+        { name: '진공주형', start: 5, days: 3 },
+        { name: '경화', start: 8, days: 3 },
+        { name: '코어적층', start: 5, days: 5 },
+        { name: '총조립', start: 12, days: 4 },
+        { name: '전수시험', start: 16, days: 3 },
+        { name: '출하', start: 19, days: 1 },
       ],
       rush: [
-        { name: '권선', start: 0, days: 4 },
-        { name: '진공주형', start: 4, days: 2 },
-        { name: '경화', start: 6, days: 2 },
-        { name: '코어적층', start: 4, days: 3 },
-        { name: '총조립', start: 9, days: 3 },
-        { name: '전수시험', start: 12, days: 2 },
-        { name: '출하', start: 14, days: 1 },
+        { name: '권선', start: 0, days: 3 },
+        { name: '진공주형', start: 3, days: 2 },
+        { name: '경화', start: 5, days: 1 },
+        { name: '코어적층', start: 3, days: 3 },
+        { name: '총조립', start: 6, days: 2 },
+        { name: '전수시험', start: 8, days: 1 },
+        { name: '출하', start: 9, days: 1 },
       ],
       standardWeeks: 4, rushWeeks: 2,
     },
@@ -144,22 +144,22 @@ export const RFQ_PRESETS: RfqPreset[] = [
     quote: { low: 4150, high: 4720, marginPct: 7.2 },
     leadtime: {
       standard: [
-        { name: '권선', start: 0, days: 8 },
-        { name: '진공주형', start: 8, days: 4 },
-        { name: '경화', start: 12, days: 3 },
-        { name: '코어적층', start: 8, days: 6 },
-        { name: '총조립', start: 16, days: 7 },
-        { name: '전수시험', start: 23, days: 4 },
-        { name: '출하', start: 27, days: 1 },
+        { name: '권선', start: 0, days: 9 },
+        { name: '진공주형', start: 9, days: 4 },
+        { name: '경화', start: 13, days: 3 },
+        { name: '코어적층', start: 9, days: 6 },
+        { name: '총조립', start: 17, days: 8 },
+        { name: '전수시험', start: 25, days: 4 },
+        { name: '출하', start: 29, days: 1 },
       ],
       rush: [
-        { name: '권선', start: 0, days: 6 },
-        { name: '진공주형', start: 6, days: 3 },
-        { name: '경화', start: 9, days: 2 },
-        { name: '코어적층', start: 6, days: 4 },
-        { name: '총조립', start: 12, days: 5 },
-        { name: '전수시험', start: 17, days: 3 },
-        { name: '출하', start: 20, days: 1 },
+        { name: '권선', start: 0, days: 4 },
+        { name: '진공주형', start: 4, days: 2 },
+        { name: '경화', start: 6, days: 2 },
+        { name: '코어적층', start: 4, days: 4 },
+        { name: '총조립', start: 8, days: 3 },
+        { name: '전수시험', start: 11, days: 3 },
+        { name: '출하', start: 14, days: 1 },
       ],
       standardWeeks: 6, rushWeeks: 3,
     },

@@ -6,7 +6,11 @@ export interface CutawayHandle { destroy: () => void }
 
 interface FlowDot { g: Graphics; side: -1 | 1; phase: number }
 
-/** still이면 조립이 끝난 모습을 한 번만 그리고 멈춘다(움직임 줄이기). */
+// 조립과 흐름은 이 시간 안에 끝나고 멈춘 모습으로 남는다(WCAG 2.2.2: 5초 안). 끝나기 1초 전부터 느려진다
+const MOVE_MS = 4500
+const SLOW_MS = 1000
+
+/** 한 번 움직인 뒤 멈춘다. still이면 조립이 끝난 모습을 한 번만 그리고 멈춘다(움직임 줄이기). */
 export async function mountCutaway(el: HTMLElement, spec: SpecResult, still = false): Promise<CutawayHandle> {
   const app = new Application()
   await app.init({ background: '#0A1019', antialias: true, resizeTo: el, resolution: 2, autoDensity: true })
@@ -150,11 +154,13 @@ export async function mountCutaway(el: HTMLElement, spec: SpecResult, still = fa
   }
 
   let t = 0
+  let flow = 0   // 흐름이 나아간 시간. 끝날 때가 되면 t보다 느리게 간다
   const completeT = 160 + layers.length * 240 + 320
 
   function frame(dt: number) {
     t += dt
-    backdrop.tick(dt)
+    const step = dt * Math.min(1, Math.max(0, (MOVE_MS - t) / SLOW_MS))
+    flow += step
 
     // 조립 페이즈
     layers.forEach((c, idx) => {
@@ -168,7 +174,7 @@ export async function mountCutaway(el: HTMLElement, spec: SpecResult, still = fa
     // 활선 페이즈
     if (t > completeT) {
       live.alpha = Math.min(1, (t - completeT) / 500)
-      const tt = t / 1000
+      const tt = flow / 1000
 
       // 열지도 호흡 (0.8Hz)
       const heatPulse = 0.35 + Math.abs(Math.sin(tt * Math.PI * 0.8)) * (hasAF ? 0.2 : 0.35)
@@ -176,7 +182,7 @@ export async function mountCutaway(el: HTMLElement, spec: SpecResult, still = fa
 
       // 권선 통전 입자 (좌=위→아래, 우=아래→위)
       dots.forEach((d) => {
-        d.phase = (d.phase + dt / 1800) % 1
+        d.phase = (d.phase + step / 1800) % 1
         const tparam = d.side < 0 ? d.phase : 1 - d.phase
         const p = windPoint(d.side, tparam)
         d.g.x = p.x; d.g.y = p.y
@@ -201,7 +207,7 @@ export async function mountCutaway(el: HTMLElement, spec: SpecResult, still = fa
 
       // 냉각 입자 (위로 상승)
       coolDots.forEach((c) => {
-        c.t = (c.t + dt / 2600) % 1
+        c.t = (c.t + step / 2600) % 1
         c.g.x = cx + c.side * 62
         c.g.y = cy + 72 - c.t * 150
         c.g.alpha = Math.sin(c.t * Math.PI) * 0.6
@@ -221,7 +227,12 @@ export async function mountCutaway(el: HTMLElement, spec: SpecResult, still = fa
     frame(completeT + 500)
     app.render()
   } else {
-    app.ticker.add((tk) => frame(tk.deltaMS))
+    // deltaMS는 느린 기기에서 100ms로 잘리므로 실제로 지난 시간(elapsedMS)으로 센다
+    app.ticker.add((tk) => {
+      const backdropMoving = backdrop.tick(tk.elapsedMS)
+      frame(tk.elapsedMS)
+      if (t >= MOVE_MS && !backdropMoving) app.ticker.stop()   // 이번 장면까지는 그려진다
+    })
   }
 
   return {

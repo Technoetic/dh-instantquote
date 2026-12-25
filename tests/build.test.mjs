@@ -37,3 +37,9 @@ test('HTML 제목이 샘플임을 알리고, 파일은 상대 경로로 부른�
   assert.match(html, /<title>DH InstantQuote · 변압기 견적 예시 화면\(샘플\)<\/title>/)
   assert.match(html, /<script type="module"[^>]* src="\.\/assets\/[^"]+\.js"/)   // Pages에서는 /dh-instantquote/ 아래에 놓인다
 })
+
+test('배포 워크플로가 타입 검사, 시험, 빌드를 차례로 돌린다', () => {
+  assert.equal(JSON.parse(read('package.json')).scripts.check, 'svelte-check --tsconfig ./tsconfig.json')
+  const runs = [...read('.github/workflows/deploy.yml').matchAll(/^ +- run: (.+)$/gm)].map(([, command]) => command)
+  assert.deepEqual(runs, ['npm ci', 'npm run check', 'npm test', 'npm run build'])
+})

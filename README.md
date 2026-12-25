@@ -52,7 +52,7 @@
 | ① 설계사양 | 사양표 + 몰드 변압기 단면 개념도(WebGL). 냉각 방식과 절연등급에 따라 입자와 색이 달라지는 그림이며, 계산 결과가 아닙니다 |
 | ② 자재 구성(BOM) | 권선(구리) · 코어(규소강판) · 에폭시 등 자재 비중 트리맵 |
 | ③ 견적 | 견적 범위 + 마진율 게이지 + 구리 지수 슬라이더 + **원가 구성** |
-| ④ 납기 시나리오 | 공정별 간트(권선→진공주형→경화→코어적층→총조립→전수시험→출하), 표준/긴급. 그림의 일수와 단추의 주 수는 서로 환산되지 않는 샘플입니다 |
+| ④ 납기 시나리오 | 공정별 간트(권선→진공주형→경화→코어적층→총조립→전수시험→출하), 표준/긴급. 그림의 일수는 주 5일로 센 작업일이며 샘플입니다 |
 
 그림 속 값은 글로도 읽을 수 있습니다. 자재 비중과 공정 일정은 화면 낭독기가 읽는 표로, 원가 구성은 막대 아래 목록으로, 마진율은 게이지의 이름으로 넣었습니다. 다른 예시를 고르면 화면 낭독기에 "지하주차장 예시를 보여 줍니다"처럼 알립니다.
 
@@ -95,6 +95,7 @@ sequenceDiagram
 ```
 
 운영체제에서 '움직임 줄이기'를 켜면 카드 네 장이 한 번에 나옵니다. 그림의 움직임과 불꽃도 나오지 않습니다.
+켜지 않아도 그림은 처음 나타나거나 값이 바뀐 뒤 5초 안에 움직임을 마치고 멈춥니다. 멈춘 그림은 값이 바뀔 때까지 다시 그리지 않습니다.
 
 ## 💹 구리 지수와 샘플 계산식
 
@@ -144,11 +145,11 @@ m(c) = m_0 - 0.38\,(c - 100) \qquad\qquad Q(c) = Q_0\left(1 + 0.38\cdot\frac{c -
 | 자재 비중(BOM, %)<br/>구리 · 규소강판 ·<br/>에폭시 · 절연재 · 외함 | 38 · 27 · 14 · 9 · 12 | 35 · 29 · 15 · 9 · 12 | 36 · 25 · 16 · 10 · 13 |
 | 견적 범위 · 샘플<br/>(구리 지수 100) | 4,820만~5,310만 원 | 2,680만~2,960만 원 | 4,150만~4,720만 원 |
 | 마진율 · 샘플,<br/>손익분기<br/>구리 지수 | 8.4% · 122.1 | 9.1% · 123.9 | 7.2% · 118.9 |
-| 납기 · 샘플<br/>표준 / 긴급 | 25일 (5주) / 18일 (3주) | 22일 (4주) / 15일 (2주) | 28일 (6주) / 21일 (3주) |
+| 납기 · 샘플<br/>표준 / 긴급 | 25일 (5주) / 15일 (3주) | 20일 (4주) / 10일 (2주) | 30일 (6주) / 15일 (3주) |
 
-<sub>납기의 일수는 간트에서 마지막 공정이 끝나는 날이고, 괄호 안 주 수는 카드의 단추에 적힌 값입니다. 둘은 따로 적어 둔 샘플이라 서로 환산되지 않습니다.</sub>
+<sub>납기의 일수는 간트에서 마지막 공정이 끝나는 날이고, 괄호 안 주 수는 카드의 단추에 적힌 값입니다. 그림의 일수는 주 5일로 센 작업일이며 샘플입니다. 그래서 일수는 주 수에 5를 곱한 값과 같습니다.</sub>
 
-![예시 3종의 공정 종료일(샘플): 데이터센터 표준 25일·긴급 18일, 지하주차장 표준 22일·긴급 15일, 해상용 표준 28일·긴급 21일](.github/readme/leadtime-bar.svg)
+![예시 3종의 공정 종료일(샘플): 데이터센터 표준 25일·긴급 15일, 지하주차장 표준 20일·긴급 10일, 해상용 표준 30일·긴급 15일](.github/readme/leadtime-bar.svg)
 
 <details open>
 <summary><strong>📊 예시 비교 갤러리 · 그림 4장</strong></summary>
@@ -161,11 +162,11 @@ m(c) = m_0 - 0.38\,(c - 100) \qquad\qquad Q(c) = Q_0\left(1 + 0.38\cdot\frac{c -
 
 ![자재 구성(BOM) 비중 히트맵(%, 샘플, 열 순서: 권선(구리), 코어(규소강판), 에폭시 수지, 절연재, 외함·부속): 데이터센터 38·27·14·9·12, 지하주차장 35·29·15·9·12, 해상용 36·25·16·10·13](.github/readme/bom-heatmap.svg)
 
-**📅 데이터센터 · 표준 / 긴급 간트** <sub>칸 하나가 하루입니다. 같은 25일 눈금으로 위아래에 그려, 긴급이 7일 먼저 끝나는 것이 보입니다. 세 예시 모두 긴급이 7일 짧습니다.</sub>
+**📅 데이터센터 · 표준 / 긴급 간트** <sub>칸 하나가 작업일 하루입니다. 같은 25일 눈금으로 위아래에 그려, 긴급이 10일 먼저 끝나는 것이 보입니다. 지하주차장도 10일, 해상용은 15일 짧습니다.</sub>
 
 ![데이터센터 표준 간트(샘플): 권선 1–7일, 진공주형 8–11일, 경화 12–14일, 코어적층 8–13일, 총조립 16–21일, 전수시험 22–24일, 출하 25일](.github/readme/leadtime-standard.svg)
 
-![데이터센터 긴급 간트(샘플): 권선 1–5일, 진공주형 6–8일, 경화 9–10일, 코어적층 6–9일, 총조립 12–15일, 전수시험 16–17일, 출하 18일](.github/readme/leadtime-rush.svg)
+![데이터센터 긴급 간트(샘플): 권선 1–4일, 진공주형 5–7일, 경화 8–9일, 코어적층 5–8일, 총조립 10–12일, 전수시험 13–14일, 출하 15일](.github/readme/leadtime-rush.svg)
 
 </details>
 
@@ -181,7 +182,7 @@ Vite · Svelte 5 · TypeScript · PixiJS 8 (WebGL) · ECharts 5
 | `vite` | ^6.4.6 | 6.4.6 | 개발 서버 · 빌드 (`base: './'`) |
 | `@sveltejs/vite-plugin-svelte` | ^5.1.1 | 5.1.1 | Vite에서 Svelte 컴파일 |
 | `typescript` | ^5.5.0 | 5.9.3 | `tsconfig.json`의 `strict` 설정 · 빌드는 타입 검사 없이 변환 |
-| `svelte-check` | ^4.0.0 | 4.6.0 | 타입 검사 (`npx svelte-check`로 따로 실행) |
+| `svelte-check` | ^4.0.0 | 4.6.0 | 타입 검사 (`npm run check`. 배포 워크플로도 시험 전에 돌립니다) |
 
 <sub>범위는 `package.json`에 적힌 버전 범위, 잠금은 `package-lock.json`에 고정된 설치 버전입니다.</sub>
 
@@ -228,7 +229,8 @@ flowchart TB
 ```bash
 npm ci            # package-lock.json 그대로 설치
 npm run dev       # http://localhost:5173
-npm test          # 문구 · 계산식 · 빌드 결과 시험
+npm run check     # 타입 검사
+npm test          # 문구 · 계산식 · 그림 · 빌드 결과 시험
 npm run build     # 정적 빌드 → dist/
 npm run preview   # 빌드 결과 미리보기 → http://localhost:4173
 ```
@@ -239,12 +241,13 @@ npm run preview   # 빌드 결과 미리보기 → http://localhost:4173
 |---|---|
 | `tests/wording.test.mjs` | 안내문이 소스에 그대로 있는지, 사실과 다른 옛 문구 · 어려운 낱말 · 옛 금액 표기가 소스 · README · README 그림에 없는지, 12px보다 작은 글자가 없는지 |
 | `tests/screen.test.mjs` | HTML로 그린 화면에서 첫 예시가 열려 있고 고르면 바로 바뀌는지, 금액 · 비중 · 납기에 '샘플' 표시가 붙는지, 제목 단계와 그림의 이름 · 글로 된 값이 있는지, 구리 지수 눈금이 제자리인지 |
-| `tests/charts.test.mjs` | 차트를 SVG로 그려 글자가 12px 이상이고, 폭 288~620px 카드에서 잘리거나 겹치지 않는지 |
-| `tests/presets.test.mjs` | 예시 3종의 값과 샘플 계산식(자재 비중 합계, 기준 지수의 값, 원가 합계, 손익분기점), 위 표의 숫자가 데이터와 같은지 |
-| `tests/build.test.mjs` | 빌드 결과에 안내문이 들어 있고 옛 문구가 없는지 |
+| `tests/charts.test.mjs` | 차트를 SVG로 그려 글자가 12px 이상이고, 폭 288~620px 카드에서 잘리거나 겹치지 않는지, 자재 이름과 칸 색의 대비가 4.5:1 이상인지 |
+| `tests/motion.test.mjs` | 단면 개념도와 게이지가 5초 안에 멈추고 그 뒤로 다시 그리지 않는지, 값이 바뀌면 다시 움직였다가 멈추는지, 움직임 줄이기에서는 처음부터 멈춰 있는지 |
+| `tests/presets.test.mjs` | 예시 3종의 값과 샘플 계산식(자재 비중 합계, 기준 지수의 값, 원가 합계, 손익분기점), 납기의 일수가 주 수에 5를 곱한 값이고 공정의 앞뒤가 맞는지, 위 표의 숫자가 데이터와 같은지 |
+| `tests/build.test.mjs` | 빌드 결과에 안내문이 들어 있고 옛 문구가 없는지, 배포 워크플로가 타입 검사 · 시험 · 빌드를 차례로 돌리는지 |
 
 > [!IMPORTANT]
-> 배포 워크플로는 **Node 24**에서 `npm ci` → `npm test` → `npm run build` 순서로 돌립니다. 같은 결과를 보려면 Node 24를 쓰세요. 시험이 TypeScript 파일을 그대로 읽으므로 `npm test`에는 Node 22.18 이상이 필요합니다.
+> 배포 워크플로는 **Node 24**에서 `npm ci` → `npm run check` → `npm test` → `npm run build` 순서로 돌립니다. 같은 결과를 보려면 Node 24를 쓰세요. 시험이 TypeScript 파일을 그대로 읽으므로 `npm test`에는 Node 22.18 이상이 필요합니다.
 
 ## 🚀 배포
 
@@ -256,10 +259,10 @@ config:
 ---
 flowchart TB
     accTitle: 시험과 GitHub Pages 배포 흐름
-    accDescr: main 브랜치 push, 수동 실행, 풀 리퀘스트가 GitHub Actions의 build 작업을 시작한다. build 작업은 Node 24에서 npm ci, npm test, npm run build를 차례로 돌린다. main 브랜치에서 돌린 결과만 dist를 올리고 deploy 작업이 GitHub Pages에 배포한다. 풀 리퀘스트는 시험과 빌드까지만 하고 끝난다.
+    accDescr: main 브랜치 push, 수동 실행, 풀 리퀘스트가 GitHub Actions의 build 작업을 시작한다. build 작업은 Node 24에서 npm ci, npm run check, npm test, npm run build를 차례로 돌린다. main 브랜치에서 돌린 결과만 dist를 올리고 deploy 작업이 GitHub Pages에 배포한다. 풀 리퀘스트는 타입 검사, 시험, 빌드까지만 하고 끝난다.
     PUSH(["git push → main<br/>또는 수동 실행"]):::src --> BUILD
     PR(["풀 리퀘스트"]):::src --> BUILD
-    BUILD["build 작업<br/>Node 24<br/>npm ci<br/>npm test<br/>npm run build"]:::cyan
+    BUILD["build 작업<br/>Node 24<br/>npm ci<br/>npm run check<br/>npm test<br/>npm run build"]:::cyan
     BUILD -- "main" --> DEPLOY["deploy 작업<br/>dist/를 Pages에 배포"]:::lime
     BUILD -- "풀 리퀘스트" --> CHECK(["배포 없이 끝"]):::src
     DEPLOY --> LIVE(["technoetic.github.io<br/>/dh-instantquote"]):::amber
@@ -269,11 +272,11 @@ flowchart TB
     classDef amber fill:#451a03,stroke:#ffbb54,color:#fef3c7,stroke-width:2px
 ```
 
-- 시험이나 빌드가 실패하면 배포하지 않습니다.
+- 타입 검사나 시험, 빌드가 실패하면 배포하지 않습니다.
 - 액션은 모두 커밋 SHA로 고정했습니다. 배포 권한(`pages: write` · `id-token: write`)은 deploy 작업에만 줍니다.
 
 > [!CAUTION]
-> `main`에 push하면 시험과 빌드를 거쳐 GitHub Pages가 다시 배포됩니다(`.github/workflows/deploy.yml`). 같은 브랜치에서 진행 중이던 실행은 취소되고 새 실행이 이어받습니다(`cancel-in-progress: true`). 공개 화면을 바로 바꾸고 싶지 않다면 다른 브랜치에서 작업하세요.
+> `main`에 push하면 타입 검사, 시험, 빌드를 거쳐 GitHub Pages가 다시 배포됩니다(`.github/workflows/deploy.yml`). 같은 브랜치에서 진행 중이던 실행은 취소되고 새 실행이 이어받습니다(`cancel-in-progress: true`). 공개 화면을 바로 바꾸고 싶지 않다면 다른 브랜치에서 작업하세요.
 
 ## 📁 저장소 구조
 
@@ -282,7 +285,7 @@ flowchart TB
 dh-instantquote/                       ← Vite + Svelte 5 정적 웹앱 (GitHub Pages 배포)
 ├── .github/                           ← GitHub Actions 설정
 │   └── workflows/                     ← 워크플로 정의
-│       └── deploy.yml                 ← 시험 · 빌드(Node 24) → main만 Pages 배포
+│       └── deploy.yml                 ← 타입 검사 · 시험 · 빌드(Node 24) → main만 Pages 배포
 ├── src/                               ← 앱 소스
 │   ├── lib/                           ← 화면 컴포넌트 · 데이터 · 그리기 모듈
 │   │   ├── cards/                     ← 결과 카드 4종 (import()로 나뉜 청크)
@@ -307,8 +310,9 @@ dh-instantquote/                       ← Vite + Svelte 5 정적 웹앱 (GitHub
 │   ├── App.svelte                     ← 안내문 · 화면 조립 · 카드 배치
 │   └── main.ts                        ← 앱 진입점 (mount)
 ├── tests/                             ← Node 내장 실행기로 돌리는 시험
-│   ├── build.test.mjs                 ← 빌드 결과의 안내문과 제목
-│   ├── charts.test.mjs                ← 차트 글자의 크기와 겹침
+│   ├── build.test.mjs                 ← 빌드 결과의 안내문과 제목 · 배포 순서
+│   ├── charts.test.mjs                ← 차트 글자의 크기 · 겹침 · 대비
+│   ├── motion.test.mjs                ← 그림이 5초 안에 멈추는지
 │   ├── presets.test.mjs               ← 예시 값 · 샘플 계산식 · README 표
 │   ├── screen.test.mjs                ← 첫 화면 · 예시 바꾸기 · 샘플 표시 · 접근성
 │   ├── texts.mjs                      ← 시험이 함께 쓰는 안내문과 옛 문구 목록
@@ -317,7 +321,7 @@ dh-instantquote/                       ← Vite + Svelte 5 정적 웹앱 (GitHub
 ├── index.html                         ← HTML 뼈대 · 공유 정보 · 웹폰트
 ├── LICENSE                            ← MIT 라이선스
 ├── package-lock.json                  ← 의존성 잠금 (lockfileVersion 3)
-├── package.json                       ← dev · build · preview · test 스크립트와 의존성
+├── package.json                       ← dev · build · preview · check · test 스크립트와 의존성
 ├── README.md                          ← 이 문서
 ├── svelte.config.js                   ← Svelte 전처리 설정
 ├── tsconfig.json                      ← TypeScript 설정 (strict)
