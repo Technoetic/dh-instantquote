@@ -70,7 +70,24 @@ test('예시를 고르면 그 자리에서 바뀌고 화면 낭독기에 알린�
 
   // 단추 한 번으로 이 함수까지 이어진다
   assert.match(read('src/lib/RfqBar.svelte'), /onclick=\{\(\) => onChoose\(p\.key\)\}/)
-  assert.match(read('src/App.svelte'), /onChoose=\{chooser\.choose\}/)
+  const app = read('src/App.svelte')
+  assert.match(app, /onChoose=\{chooser\.choose\}/)
+
+  // 고른 예시가 요청 한 줄, 카드 네 장, 알림까지 이어진다. $derived가 빠지면 눌러도 화면이 그대로다
+  assert.match(app, /const preset = \$derived\(chooser\.preset\)/)
+  assert.match(app, /<RfqBar \{preset\} /)
+  assert.match(app, /aria-live="polite">\{chooser\.message\}</)
+  for (const [name, prop] of [['Spec', 'spec'], ['Bom', 'bom'], ['Quote', 'quote'], ['Leadtime', 'leadtime']]) {
+    assert.match(app, new RegExp(`\\{#await ${name}Card\\}.*<Card ${prop}=\\{preset\\.${prop}\\} />`))
+  }
+})
+
+test('카드를 받는 동안과 받지 못했을 때 빈자리 대신 말로 알린다', async () => {
+  const { text } = await draw('/src/App.svelte', {})
+  assert.equal(text.split('카드를 불러오는 중입니다.').length - 1, 4)
+  const app = read('src/App.svelte')
+  assert.ok(app.includes('카드를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.'))
+  assert.equal(app.split('{:catch}{@render failed()}{/await}').length - 1, 4)
 })
 
 test('페이지 이름은 h1 하나, 예시 고르기와 카드 네 장의 제목은 h2다', async () => {
@@ -171,4 +188,10 @@ test('구리 지수 슬라이더에 이름이 있고, 납기 단추는 눌림 �
   assert.match(leadtimeCard.html, /role="group" aria-label="납기 방식"/)
   assert.match(leadtimeCard.html, /<button type="button"[^>]* aria-pressed="true"[^>]*>표준/)
   assert.match(leadtimeCard.html, /<button type="button"[^>]* aria-pressed="false"[^>]*>긴급/)
+
+  // 긴급을 누르면 그림과 표가 같은 공정 값으로 함께 바뀐다
+  const card = read('src/lib/cards/LeadtimeCard.svelte')
+  assert.match(card, /const stages = \$derived\(mode === 'standard' \? leadtime\.standard : leadtime\.rush\)/)
+  assert.match(card, /leadtimeOption\(stages, mode, /)
+  assert.match(card, /\{#each stages as s\}/)
 })

@@ -239,7 +239,7 @@ npm run preview   # 빌드 결과 미리보기 → http://localhost:4173
 |---|---|
 | `tests/wording.test.mjs` | 안내문이 소스에 그대로 있는지, 사실과 다른 옛 문구 · 어려운 낱말 · 옛 금액 표기가 소스 · README · README 그림에 없는지, 12px보다 작은 글자가 없는지 |
 | `tests/screen.test.mjs` | HTML로 그린 화면에서 첫 예시가 열려 있고 고르면 바로 바뀌는지, 금액 · 비중 · 납기에 '샘플' 표시가 붙는지, 제목 단계와 그림의 이름 · 글로 된 값이 있는지, 구리 지수 눈금이 제자리인지 |
-| `tests/charts.test.mjs` | 차트를 SVG로 그려 글자가 12px 이상이고, 폭 320~620px 카드에서 잘리거나 겹치지 않는지 |
+| `tests/charts.test.mjs` | 차트를 SVG로 그려 글자가 12px 이상이고, 폭 288~620px 카드에서 잘리거나 겹치지 않는지 |
 | `tests/presets.test.mjs` | 예시 3종의 값과 샘플 계산식(자재 비중 합계, 기준 지수의 값, 원가 합계, 손익분기점), 위 표의 숫자가 데이터와 같은지 |
 | `tests/build.test.mjs` | 빌드 결과에 안내문이 들어 있고 옛 문구가 없는지 |
 

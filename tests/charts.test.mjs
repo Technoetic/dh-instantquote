@@ -9,7 +9,7 @@ import { SVGRenderer } from 'echarts/renderers'
 import { createServer } from 'vite'
 import { ROOT } from './texts.mjs'
 
-const CARDS = [320, 340, 360, 380, 400, 480, 620]   // 카드 폭. 그림은 양옆 여백 18px과 테두리를 뺀 폭에 그린다
+const CARDS = [288, 320, 340, 360, 380, 400, 480, 620]   // 카드 폭(288은 320px 화면). 그림은 양옆 여백 18px과 테두리를 뺀 폭에 그린다
 let vite, cacheDir, presets, bomOption, leadtimeOption
 
 before(async () => {

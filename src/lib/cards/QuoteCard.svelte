@@ -151,6 +151,7 @@
   .sliderbox { --thumb: 18px; }
   input[type=range] { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 24px;
     margin: 0; background: transparent; cursor: pointer;
+    forced-color-adjust: none;   /* 고대비 모드에서도 손잡이와 막대가 사라지지 않게 */
     --fill: calc(var(--thumb) / 2 + var(--at) * (100% - var(--thumb)));
     --rail: linear-gradient(90deg, var(--cyan) var(--fill), #2B3A52 var(--fill)); }
   input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--rail); }

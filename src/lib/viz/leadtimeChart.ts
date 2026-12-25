@@ -1,7 +1,7 @@
 import { echarts } from './echartsCore'
 import type { LeadtimeStage } from '../data/rfqPresets'
 
-/** 공정별 간트 설정. 읽는 글자는 모두 12px 이상이고, 폭 320px 카드에서도 글자가 겹치지 않게 자리를 잡았다. */
+/** 공정별 간트 설정. 읽는 글자는 모두 12px 이상이고, 폭 288px 카드(320px 화면)에서도 글자가 겹치지 않게 자리를 잡았다. */
 export function leadtimeOption(data: LeadtimeStage[], mode: 'standard' | 'rush', animation: boolean) {
   const cats = data.map(s => s.name)
   const c0 = mode === 'rush' ? '#FBBF24' : '#67E8F9'
@@ -14,12 +14,12 @@ export function leadtimeOption(data: LeadtimeStage[], mode: 'standard' | 'rush',
     { offset: 0, color: c0 }, { offset: 1, color: c1 },
   ])
   return {
-    grid: { left: 64, right: 56, top: 26, bottom: 28 },
+    grid: { left: 58, right: 56, top: 26, bottom: 28 },
     animation, animationDuration: 700, animationEasing: 'cubicOut' as const,
     tooltip: { formatter: (p: any) => `${p.name}: ${p.value[3]}일`,
       backgroundColor: '#0E1726', borderColor: '#1F2A3D', textStyle: { color: '#E5EDF5' } },
     xAxis: {
-      type: 'value',
+      type: 'value', splitNumber: 4,   // 눈금을 성기게 두어 좁은 카드에서 날짜끼리 붙지 않게 한다
       axisLabel: { color: '#7C8BA1', formatter: '{value}일', fontSize: 12, hideOverlap: true },
       splitLine: { lineStyle: { color: '#1F2A3D' } },
     },

@@ -20,10 +20,12 @@
   <RfqBar {preset} onChoose={chooser.choose} />
   <p class="sr-only" role="status" aria-live="polite">{chooser.message}</p>
   <div class="grid">
-    <div class="slot">{#await SpecCard then Card}<Card spec={preset.spec} />{/await}</div>
-    <div class="slot">{#await BomCard then Card}<Card bom={preset.bom} />{/await}</div>
-    <div class="slot">{#await QuoteCard then Card}<Card quote={preset.quote} />{/await}</div>
-    <div class="slot">{#await LeadtimeCard then Card}<Card leadtime={preset.leadtime} />{/await}</div>
+    {#snippet wait()}<p class="wait">카드를 불러오는 중입니다.</p>{/snippet}
+    {#snippet failed()}<p class="wait">카드를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.</p>{/snippet}
+    <div class="slot">{#await SpecCard}{@render wait()}{:then Card}<Card spec={preset.spec} />{:catch}{@render failed()}{/await}</div>
+    <div class="slot">{#await BomCard}{@render wait()}{:then Card}<Card bom={preset.bom} />{:catch}{@render failed()}{/await}</div>
+    <div class="slot">{#await QuoteCard}{@render wait()}{:then Card}<Card quote={preset.quote} />{:catch}{@render failed()}{/await}</div>
+    <div class="slot">{#await LeadtimeCard}{@render wait()}{:then Card}<Card leadtime={preset.leadtime} />{:catch}{@render failed()}{/await}</div>
   </div>
 </main>
 
@@ -36,12 +38,15 @@
     gap: 16px; padding: 8px var(--side) 48px; }
   /* 카드는 0.15초 간격으로 나타난다. 등장 효과일 뿐 계산을 기다리는 시간이 아니다 */
   /* slot을 flex로 → 자식 카드가 셀 높이를 100% 채움(같은 행 카드 높이 통일). 카드를 받는 동안에도 자리를 잡아 둔다 */
-  .slot { display: flex; min-height: 330px; animation: appear .5s cubic-bezier(.2,.8,.2,1) backwards; }
-  .slot:nth-child(2) { animation-delay: .15s; }
-  .slot:nth-child(3) { animation-delay: .3s; }
-  .slot:nth-child(4) { animation-delay: .45s; }
+  .slot { display: flex; min-height: 330px; }
+  .slot:nth-child(2) > :global(.card) { animation-delay: .15s; }
+  .slot:nth-child(3) > :global(.card) { animation-delay: .3s; }
+  .slot:nth-child(4) > :global(.card) { animation-delay: .45s; }
   @keyframes appear { from { opacity: 0; transform: translateY(16px) scale(.98); } }
-  .slot > :global(.card) { width: 100%; }
+  .slot > :global(.card) { width: 100%; animation: appear .5s cubic-bezier(.2,.8,.2,1) backwards; }
+  /* 느린 회선에서만 보이는 말. 금방 끝나면 깜빡이지 않게 조금 늦게 나타난다 */
+  .wait { margin: auto; padding: 18px; font-size: 14px; color: var(--text-dim); text-align: center; word-break: keep-all;
+    animation: appear .3s .4s backwards; }
   /* 한 줄로 놓일 때는 카드마다 제 높이를 쓴다 */
   @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; } }
 </style>
