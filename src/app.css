@@ -12,7 +12,7 @@
   --silver: #9CA3AF;
   --text: #E5EDF5;
   --text-dim: #7C8BA1;
-  --mono: 'JetBrains Mono', monospace;
+  --mono: 'JetBrains Mono', 'Pretendard', 'Malgun Gothic', monospace;
   --sans: 'Pretendard', system-ui, sans-serif;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -48,11 +48,13 @@ body {
 .viz-card .hd .note { font-size: 11px; color: var(--text-dim); margin-left: 6px; }
 .viz-card:hover { border-color: var(--cyan-dim); }
 
-/* 접근성: 모션 최소화 선호 시 CSS 애니메이션 정지 */
+/* 움직임 줄이기: 애니메이션 없이 한 번에 보여 준다(순서대로 나타나는 지연도 없앤다) */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }
