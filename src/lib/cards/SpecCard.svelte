@@ -19,10 +19,11 @@
 </script>
 
 <div class="card viz-card">
-  <div class="hd"><span><span class="no">01</span> 설계사양 <span class="note mono">샘플</span></span></div>
+  <div class="hd"><h2><span class="no">01</span> 설계사양 <span class="note mono">샘플</span></h2></div>
   <div class="body">
     <figure>
-      <div class="cut" bind:this={canvasEl}></div>
+      <!-- 값이 없는 그림이라 이름은 아래 설명으로 충분하다 -->
+      <div class="cut" aria-hidden="true" bind:this={canvasEl}></div>
       <figcaption>몰드 변압기 단면 · 통전 개념도(예시)</figcaption>
     </figure>
     <div class="specs">
@@ -47,7 +48,7 @@
     padding: 6px 0; border-bottom: 1px dashed var(--panel-line); }
   .k { color: var(--text-dim); } .v { color: var(--text); }
   .opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .badge { font-size: 11px; color: var(--cyan); border: 1px solid var(--cyan-dim);
+  .badge { font-size: 12px; color: var(--cyan); border: 1px solid var(--cyan-dim);
     background: rgba(34,211,238,0.08); padding: 3px 9px; border-radius: 999px; }
 
   /* 휴대폰 폭: 그림 아래에 사양을 놓는다 */

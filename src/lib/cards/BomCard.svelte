@@ -2,60 +2,16 @@
   import { onMount, onDestroy } from 'svelte'
   import { prefersReducedMotion } from 'svelte/motion'
   import { echarts } from '../viz/echartsCore'
-  import { MATERIAL_COLORS, COPPER_WEIGHT, type BomNode } from '../data/rfqPresets'
+  import { bomOption } from '../viz/bomChart'
+  import type { BomNode } from '../data/rfqPresets'
 
   let { bom }: { bom: BomNode[] } = $props()
   let el: HTMLDivElement
   let chart: echarts.ECharts | null = null
   let ro: ResizeObserver | null = null
 
-  // 자재색을 상단 +12% 밝게 → 하단 원색 세로 그라데이션
-  function lighten(hex: string, amt: number): string {
-    const n = parseInt(hex.slice(1), 16)
-    const r = Math.min(255, ((n >> 16) & 255) + amt)
-    const g = Math.min(255, ((n >> 8) & 255) + amt)
-    const b = Math.min(255, (n & 255) + amt)
-    return `rgb(${r},${g},${b})`
-  }
-  function grad(hex: string) {
-    return new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-      { offset: 0, color: lighten(hex, 28) },
-      { offset: 1, color: hex },
-    ])
-  }
-
   function renderChart() {
-    if (!chart) return
-    chart.setOption({
-      tooltip: {
-        formatter: (p: any) => {
-          const base = `${p.data?.label ?? p.name}: ${p.value}%`
-          // 구리는 견적 카드의 계산식과 같은 가중치로 마진율 변화를 알려 준다
-          if (p.data?.material === 'copper') {
-            const pp = (10 * COPPER_WEIGHT).toFixed(1)
-            return `${base}<br/><span style="color:#7C8BA1">구리 지수 +10 → 마진율 −${pp}%p (샘플 계산식)</span>`
-          }
-          return base
-        },
-        backgroundColor: '#0E1726', borderColor: '#1F2A3D', textStyle: { color: '#E5EDF5' },
-      },
-      animation: !prefersReducedMotion.current, animationDuration: 750, animationEasing: 'cubicOut',
-      series: [{
-        type: 'treemap', roam: false, nodeClick: false, breadcrumb: { show: false },
-        width: '100%', height: '100%',   // 기본값은 80%라 좁은 카드에서 이름이 잘린다
-        label: {
-          show: true, color: '#F2F8FD', fontWeight: 700, fontFamily: 'Pretendard', fontSize: 13,
-          textBorderColor: 'rgba(11,18,32,0.55)', textBorderWidth: 3,
-        },
-        itemStyle: { borderColor: '#0B1220', borderWidth: 2, gapWidth: 3, borderRadius: 4 },
-        emphasis: { itemStyle: { borderColor: '#22D3EE', borderWidth: 2 } },
-        data: bom.map(b => ({
-          name: `${b.name.replace(' (', '\n(')}\n${b.value}%`, value: b.value,   // 좁은 칸에서도 자재 이름이 잘리지 않게 줄을 나눈다
-          label: b.name, material: b.material,
-          itemStyle: { color: grad(MATERIAL_COLORS[b.material]) },
-        })),
-      }],
-    })
+    chart?.setOption(bomOption(bom, !prefersReducedMotion.current))
   }
 
   onMount(() => {
@@ -70,10 +26,23 @@
 </script>
 
 <div class="card viz-card">
-  <div class="hd"><span><span class="no">02</span> 자재 구성(BOM) <span class="note mono">비중(%) · 샘플</span></span></div>
-  <div class="tree" bind:this={el}></div>
+  <div class="hd"><h2><span class="no">02</span> 자재 구성(BOM) <span class="note mono">비중(%) · 샘플</span></h2></div>
+  <!-- 그림 속 값은 화면 낭독기가 읽지 못하므로 바로 뒤에 같은 값을 표로 둔다 -->
+  <div class="tree" role="img" aria-label="자재 비중을 칸의 크기로 나타낸 그림. 값은 이어지는 표에 있습니다.">
+    <div class="canvas" aria-hidden="true" bind:this={el}></div>
+  </div>
+  <div class="sr-only">
+    <table>
+      <caption>자재 비중(샘플)</caption>
+      <thead><tr><th scope="col">자재</th><th scope="col">비중</th></tr></thead>
+      <tbody>
+        {#each bom as b}<tr><th scope="row">{b.name}</th><td>{b.value}%</td></tr>{/each}
+      </tbody>
+    </table>
+  </div>
 </div>
 
 <style>
-  .tree { min-height: 280px; padding: 10px 18px 18px; }
+  .tree { position: relative; min-height: 280px; }
+  .canvas { position: absolute; inset: 10px 18px 18px; }
 </style>

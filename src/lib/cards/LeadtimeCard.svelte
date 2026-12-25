@@ -2,7 +2,8 @@
   import { onMount, onDestroy } from 'svelte'
   import { prefersReducedMotion } from 'svelte/motion'
   import { echarts } from '../viz/echartsCore'
-  import type { LeadtimeResult, LeadtimeStage } from '../data/rfqPresets'
+  import { leadtimeOption } from '../viz/leadtimeChart'
+  import type { LeadtimeResult } from '../data/rfqPresets'
 
   let { leadtime }: { leadtime: LeadtimeResult } = $props()
   let el: HTMLDivElement
@@ -11,84 +12,17 @@
   let mode = $state<'standard' | 'rush'>('standard')
 
   const stages = $derived(mode === 'standard' ? leadtime.standard : leadtime.rush)
+  const modeName = $derived(mode === 'standard' ? '표준' : '긴급')
 
-  function render(data: LeadtimeStage[]) {
-    if (!chart) return
-    const cats = data.map(s => s.name)
-    const c0 = mode === 'rush' ? '#FBBF24' : '#67E8F9'
-    const c1 = mode === 'rush' ? '#F59E0B' : '#22D3EE'
-    // 출하 마일스톤 = 가장 늦게 끝나는 공정(보통 마지막 '출하' 행)
-    const ends = data.map(s => s.start + s.days)
-    const totalDays = Math.max(...ends)
-    const lastIdx = ends.indexOf(totalDays)
-    const grad = new echarts.graphic.LinearGradient(0, 0, 1, 0, [
-      { offset: 0, color: c0 }, { offset: 1, color: c1 },
-    ])
-    chart.setOption({
-      grid: { left: 80, right: 56, top: 16, bottom: 28 },
-      animation: !prefersReducedMotion.current, animationDuration: 700, animationEasing: 'cubicOut',
-      tooltip: { formatter: (p: any) => `${p.name}: ${p.value[3]}일`,
-        backgroundColor: '#0E1726', borderColor: '#1F2A3D', textStyle: { color: '#E5EDF5' } },
-      xAxis: {
-        type: 'value',
-        axisLabel: { color: '#7C8BA1', formatter: '{value}일', fontSize: 11 },
-        splitLine: { lineStyle: { color: '#1F2A3D' } },
-      },
-      yAxis: {
-        type: 'category', data: cats, inverse: true,
-        axisLabel: { color: '#E5EDF5' }, axisLine: { lineStyle: { color: '#1F2A3D' } },
-        axisTick: { show: false },
-      },
-      series: [{
-        type: 'custom',
-        renderItem: (_params: any, api: any) => {
-          const idx = api.value(0)
-          const start = api.coord([api.value(1), idx])
-          const end = api.coord([api.value(2), idx])
-          const h = api.size([0, 1])[1] * 0.5
-          const days = api.value(3)
-          return {
-            type: 'group',
-            children: [
-              {
-                type: 'rect',
-                shape: { x: start[0], y: start[1] - h / 2, width: end[0] - start[0], height: h, r: 5 },
-                style: { fill: grad, shadowColor: c1, shadowBlur: 6, opacity: 0.92 },
-              },
-              {
-                type: 'text',
-                style: {
-                  x: end[0] + 6, y: start[1], text: `${days}일`,
-                  fill: c1, fontSize: 11, fontFamily: 'JetBrains Mono, Pretendard, Malgun Gothic, monospace',
-                  verticalAlign: 'middle', textAlign: 'left',
-                },
-                silent: true,
-              },
-            ],
-          }
-        },
-        encode: { x: [1, 2], y: 0 },
-        data: data.map((s, i) => [i, s.start, s.start + s.days, s.days]),
-        markLine: {
-          silent: true, symbol: 'none',
-          label: { show: true, formatter: 'D0', color: '#7C8BA1', fontSize: 10, position: 'start' },
-          lineStyle: { color: '#7C8BA1', type: 'dashed', width: 1 },
-          data: [{ xAxis: 0 }],
-        },
-        markPoint: {
-          symbol: 'diamond', symbolSize: 14, silent: true,
-          itemStyle: { color: c1, shadowColor: c1, shadowBlur: 8 },
-          label: { show: true, formatter: '출하', color: '#E5EDF5', fontSize: 10, position: 'right', offset: [14, 0] },
-          data: [{ coord: [totalDays, lastIdx] }],
-        },
-      }],
-    }, true)
+  function render() {
+    const option = leadtimeOption(stages, mode, !prefersReducedMotion.current)
+    chart?.setOption(option, true)
   }
 
-  $effect(() => { render(stages) })
+  $effect(() => { render() })
   onMount(() => {
     chart = echarts.init(el)
-    render(stages)
+    render()
     ro = new ResizeObserver(() => chart?.resize())
     ro.observe(el)
   })
@@ -97,7 +31,7 @@
 
 <div class="card viz-card">
   <div class="hd">
-    <span><span class="no">04</span> 납기 시나리오 <span class="note mono">샘플</span></span>
+    <h2><span class="no">04</span> 납기 시나리오 <span class="note mono">샘플</span></h2>
     <div class="toggle" role="group" aria-label="납기 방식">
       <button type="button" class:on={mode==='standard'} aria-pressed={mode==='standard'}
         onclick={() => mode='standard'}>표준 {leadtime.standardWeeks}주</button>
@@ -105,15 +39,33 @@
         onclick={() => mode='rush'}>긴급 {leadtime.rushWeeks}주</button>
     </div>
   </div>
-  <div class="gantt" bind:this={el}></div>
+  <!-- 그림 속 값은 화면 낭독기가 읽지 못하므로 바로 뒤에 같은 값을 표로 둔다 -->
+  <div class="gantt" role="img" aria-label="{modeName} 납기의 공정별 일정을 막대로 나타낸 그림. 값은 이어지는 표에 있습니다.">
+    <div class="canvas" aria-hidden="true" bind:this={el}></div>
+  </div>
+  <div class="sr-only">
+    <table>
+      <caption>{modeName} 납기의 공정별 일정(샘플)</caption>
+      <thead><tr><th scope="col">공정</th><th scope="col">시작</th><th scope="col">끝</th><th scope="col">걸리는 날</th></tr></thead>
+      <tbody>
+        {#each stages as s}
+          <tr><th scope="row">{s.name}</th><td>{s.start + 1}일째</td><td>{s.start + s.days}일째</td><td>{s.days}일</td></tr>
+        {/each}
+      </tbody>
+    </table>
+  </div>
+  <p class="units">그림의 일수와 단추의 주 수는 따로 적어 둔 샘플이라 서로 환산되지 않습니다.</p>
 </div>
 
 <style>
   .toggle { display: flex; gap: 6px; }
-  .toggle button { font-size: 12px; padding: 5px 12px; border-radius: 7px;
-    border: 1px solid var(--panel-line); background: transparent;
+  .toggle button { font-family: inherit; font-size: 12px; padding: 5px 12px; border-radius: 7px;
+    border: 1px solid var(--panel-line); background: transparent; white-space: nowrap;
     color: var(--text-dim); cursor: pointer; }
   .toggle button.on { color: var(--cyan); border-color: var(--cyan-dim);
     background: rgba(34,211,238,0.08); }
-  .gantt { min-height: 280px; padding: 10px 18px 18px; }
+  .gantt { position: relative; min-height: 280px; }
+  .canvas { position: absolute; inset: 10px 18px 6px; }
+  .units { flex: 0 0 auto; padding: 0 18px 16px; font-size: 12px; line-height: 1.6;
+    color: var(--text-dim); word-break: keep-all; }
 </style>

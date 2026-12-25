@@ -22,11 +22,11 @@
 
 </div>
 
-변압기 **견적 예시 화면**입니다. 2026년 6월에 공개용 예시로 만들었습니다.
+변압기 **견적 예시 화면**입니다. 포트폴리오에 싣기 위해 2026년 6월에 공개용 예시로 만들었습니다. 고객사에 넘긴 시스템이 아닙니다.
 
 > 요청 사양 한 줄에서 설계 · 자재 · 견적 · 납기까지, 한 화면으로 봅니다.
 
-미리 적어 둔 견적 요청(RFQ) 세 건 가운데 하나를 고르면 사양, 자재 구성(BOM), 견적 범위, 납기가 카드 네 장에 나옵니다.
+미리 적어 둔 견적 요청(RFQ) 세 건의 사양, 자재 구성(BOM), 견적 범위, 납기를 카드 네 장으로 보여 줍니다. 처음에는 데이터센터 예시가 열려 있고, 다른 예시를 고르면 바로 바뀝니다.
 요청은 `22.9kV / 2000kVA / 몰드 / AI 데이터센터 / 내진 / 8월 납기`처럼 한 줄로 적혀 있습니다.
 
 - 모든 값은 샘플입니다. 고객의 시스템이나 데이터가 아닙니다.
@@ -34,14 +34,14 @@
 
 <div align="center">
 
-<kbd>예시 고르기</kbd> → <kbd>요청 한 줄 보기</kbd> → <kbd>예시 보기 ▶︎</kbd> → ① <kbd>설계사양</kbd> ② <kbd>자재 구성</kbd> ③ <kbd>견적</kbd> ④ <kbd>납기</kbd>
+<kbd>예시 보기</kbd>에서 하나 고르기 → <kbd>요청 한 줄</kbd> → ① <kbd>설계사양</kbd> ② <kbd>자재 구성</kbd> ③ <kbd>견적</kbd> ④ <kbd>납기</kbd>
 
 </div>
 
 > [!NOTE]
 > **[▶︎ 예시 화면 열기](https://technoetic.github.io/dh-instantquote/)** — `main` 브랜치를 GitHub Pages에 배포한 화면입니다.
 > 값은 `src/lib/data/rfqPresets.ts`에 적어 둔 예시 RFQ 3종(데이터센터 · 지하주차장 · 해상용)의 샘플입니다.\
-> 예시를 고르고 '예시 보기 ▶︎'를 누르면 분석 단계 없이 카드 네 장이 바로 나타납니다. 견적을 구하려고 서버나 AI에 보내는 요청은 없습니다.
+> 화면을 열면 첫 예시의 카드 네 장이 바로 보입니다. '예시 보기'에서 다른 예시를 한 번 누르면 카드가 그 자리에서 바뀝니다. 견적을 구하려고 서버나 AI에 보내는 요청은 없습니다.
 
 **목차** · [💻 화면 구성](#-화면-구성) · [💹 구리 지수와 샘플 계산식](#-구리-지수와-샘플-계산식) · [🔢 RFQ 예시 3종](#-rfq-예시-3종) · [🧱 기술 스택](#-기술-스택) · [🔧 개발과 시험](#-개발과-시험) · [🚀 배포](#-배포) · [📁 저장소 구조](#-저장소-구조) · [📌 안내](#-안내) · [📄 라이선스](#-라이선스)
 
@@ -52,7 +52,9 @@
 | ① 설계사양 | 사양표 + 몰드 변압기 단면 개념도(WebGL). 냉각 방식과 절연등급에 따라 입자와 색이 달라지는 그림이며, 계산 결과가 아닙니다 |
 | ② 자재 구성(BOM) | 권선(구리) · 코어(규소강판) · 에폭시 등 자재 비중 트리맵 |
 | ③ 견적 | 견적 범위 + 마진율 게이지 + 구리 지수 슬라이더 + **원가 구성** |
-| ④ 납기 시나리오 | 공정별 간트(권선→진공주형→경화→코어적층→총조립→전수시험→출하), 표준/긴급 |
+| ④ 납기 시나리오 | 공정별 간트(권선→진공주형→경화→코어적층→총조립→전수시험→출하), 표준/긴급. 그림의 일수와 단추의 주 수는 서로 환산되지 않는 샘플입니다 |
+
+그림 속 값은 글로도 읽을 수 있습니다. 자재 비중과 공정 일정은 화면 낭독기가 읽는 표로, 원가 구성은 막대 아래 목록으로, 마진율은 게이지의 이름으로 넣었습니다. 다른 예시를 고르면 화면 낭독기에 "지하주차장 예시를 보여 줍니다"처럼 알립니다.
 
 **구리 지수 슬라이더** — 견적 카드에서 구리 지수를 움직이면 견적 범위, 마진율,
 원가 구성이 바로 다시 계산됩니다. 자재값이 오를 때 마진이 줄어드는 모습을
@@ -65,21 +67,18 @@
 > [!TIP]
 > 견적 카드의 구리 지수 슬라이더를 끌어 마진율 게이지 바늘이 8%·4% 경계를 넘게 해 보세요. 경계를 지날 때마다 색이 바뀌고(8% 이상 초록, 4% 이상 앰버, 4% 미만 빨강) 불꽃이 튑니다. 납기 카드는 '표준/긴급' 단추로 간트를 바꿉니다.
 
-### 🎬 예시 고르기부터 카드 4장까지
+### 🎬 첫 화면부터 예시 바꾸기까지
 
 ```mermaid
 sequenceDiagram
-    accTitle: 예시 고르기부터 결과 카드 4장까지
-    accDescr: 사용자가 예시를 고르면 RfqBar가 요청 한 줄을 22ms마다 한 글자씩 보여 준다. 예시 보기 버튼을 누르면 남은 글자를 한 번에 보여 주고 App의 onShow()를 부른다. App은 분석 단계 없이 카드 4장을 바로 그리고, 카드는 0.15초 간격으로 나타난다. 카드가 열린 뒤 다른 예시를 고르면 네 카드의 값이 바로 바뀐다. 견적 카드의 구리 지수 슬라이더를 움직이면 바로 다시 계산한다.
+    accTitle: 첫 화면부터 예시 바꾸기까지
+    accDescr: 화면을 열면 App이 첫 예시인 데이터센터를 고른 상태로 시작한다. 분석 단계 없이 카드 4장을 바로 그리고, 카드는 0.15초 간격으로 나타난다. 사용자가 다른 예시를 한 번 누르면 RfqBar의 요청 한 줄과 네 카드의 값이 바로 바뀌고, 화면 낭독기에 바뀐 예시를 알린다. 견적 카드의 구리 지수 슬라이더를 움직이면 바로 다시 계산한다.
     actor U as 사용자
     participant R as RfqBar
     participant A as App
     participant C as 결과 카드
-    U->>R: 예시 고르기
-    Note over R: 요청 한 줄 표시<br/>22ms마다 한 글자<br/>37–45자 · 0.81–0.99초
-    U->>R: 예시 보기 ▶︎
-    Note over U,R: 글자가 나오는 중에도 누를 수 있다<br/>남은 글자는 한 번에 나온다
-    R->>A: onShow()
+    U->>A: 화면 열기
+    A->>R: 첫 예시(데이터센터)의 요청 한 줄
     rect rgba(34, 211, 238, 0.12)
         A->>C: ① 설계사양 · 바로
         A->>C: ② 자재 구성 · +0.15초
@@ -87,13 +86,15 @@ sequenceDiagram
         A->>C: ④ 납기 · +0.45초
     end
     Note over A,C: 간격은 등장 효과이며<br/>계산을 기다리는 시간이 아니다
-    U->>R: 다른 예시 고르기
-    R->>A: 고른 예시 변경
+    U->>R: 다른 예시 누르기(한 번)
+    R->>A: onChoose()
+    A->>R: 고른 예시의 요청 한 줄
     A->>C: 네 카드의 값이 바로 바뀜
+    Note over A: 화면 낭독기에 알림<br/>"지하주차장 예시를 보여 줍니다"
     Note over C: ③의 슬라이더를 움직이면<br/>바로 다시 계산
 ```
 
-운영체제에서 '움직임 줄이기'를 켜면 요청 한 줄과 카드 네 장이 한 번에 나옵니다. 그림의 움직임과 불꽃도 나오지 않습니다.
+운영체제에서 '움직임 줄이기'를 켜면 카드 네 장이 한 번에 나옵니다. 그림의 움직임과 불꽃도 나오지 않습니다.
 
 ## 💹 구리 지수와 샘플 계산식
 
@@ -111,7 +112,7 @@ m(c) = m_0 - 0.38\,(c - 100) \qquad\qquad Q(c) = Q_0\left(1 + 0.38\cdot\frac{c -
 \text{재료비} = 0.64\,C, \quad \text{가공비} = 0.23\,C, \quad \text{관리비} = 0.13\,C, \quad \text{이익} = \bar Q(c) - C
 ```
 
-- 마진율은 소수 첫째 자리로, 견적과 원가 항목은 만원 단위 정수로 반올림합니다. 화면에는 백만원 단위 소수 한 자리로 나옵니다.
+- 마진율은 소수 첫째 자리로, 견적과 원가 항목은 만원 단위로 반올림합니다. 화면에는 `4,820만~5,310만 원`처럼 나옵니다. 반올림하며 생기는 차이는 재료비에 넣어 네 항목을 더하면 합계와 꼭 맞습니다.
 - 마진율이 0이 되는 구리 지수(손익분기점)는 $`c^{*} = 100 + m_0 / 0.38`$입니다. 데이터센터 122.1, 지하주차장 123.9, 해상용 118.9입니다. 반올림한 마진율이 처음 −0.1% 이하가 되는 슬라이더 값은 각각 123, 125, 120입니다.
 
 <!-- md-viz:start:margin-line -->
@@ -119,7 +120,7 @@ m(c) = m_0 - 0.38\,(c - 100) \qquad\qquad Q(c) = Q_0\left(1 + 0.38\cdot\frac{c -
 <!-- md-viz:end:margin-line -->
 
 <!-- md-viz:start:quote-waterfall -->
-![데이터센터 예시의 원가 구성(샘플 계산식, 구리 지수 100, 단위 백만원): 재료비 29.7 + 가공비 10.7 + 관리비 6.0 + 이익 4.3 = 합계 50.7(견적 중앙값)](.github/readme/quote-waterfall.svg)
+![데이터센터 예시의 원가 구성(샘플 계산식, 구리 지수 100, 단위 만 원): 재료비 2,970 + 가공비 1,067 + 관리비 603 + 이익 425 = 합계 5,065(견적 중앙값)](.github/readme/quote-waterfall.svg)
 <!-- md-viz:end:quote-waterfall -->
 
 > [!WARNING]
@@ -127,7 +128,7 @@ m(c) = m_0 - 0.38\,(c - 100) \qquad\qquad Q(c) = Q_0\left(1 + 0.38\cdot\frac{c -
 
 ## 🔢 RFQ 예시 3종
 
-예시를 고르면 아래 요청 한 줄이 한 글자씩 나옵니다.
+예시를 고르면 아래 요청 한 줄이 바로 나옵니다.
 
 - **데이터센터** — `22.9kV / 2000kVA / 몰드 / AI 데이터센터 / 내진 / 8월 납기`
 - **지하주차장** — `22.9kV / 1000kVA / 몰드 / 지하주차장 / 9월 납기`
@@ -135,13 +136,13 @@ m(c) = m_0 - 0.38\,(c - 100) \qquad\qquad Q(c) = Q_0\left(1 + 0.38\cdot\frac{c -
 
 | 항목(모두 샘플) | 데이터센터 | 지하주차장 | 해상용 |
 |---|---|---|---|
-| 예시 카드 설명 | AI 슈퍼사이클 · 고부하 ·<br/>내진 요구 | 도심 빌딩 · 자기소화성 ·<br/>무유증 | 특수환경 ODM · 방폭 ·<br/>방습·내진동 |
+| 예시 단추의 설명 | 전기를 많이 쓰는 곳 · 지진에 견디는 설계 | 도심 건물 · 불이 붙어도 스스로 꺼지는 소재 · 기름을 쓰지 않는 방식 | 바다 위 시설 · 폭발을 막고 습기와 진동에 견디는 설계 |
 | 1차 전압 · 용량 | 22.9 kV · 2,000 kVA | 22.9 kV · 1,000 kVA | 6.6 kV · 1,500 kVA |
 | 형식 · 결선 · 냉각 | 몰드(건식) · Dyn11 · AN/AF | 몰드(건식) · Dyn11 · AN | 몰드(해상용) · Dyn11 · AN/AF |
 | 절연등급 · 외함 | F종 (155℃) · IP31 강제냉각 | F종 (155℃) · IP21 | H종 (180℃) · IP56 방식 |
-| 옵션 배지 | 내진 설계 · AF 강제송풍 ·<br/>저소음 | 자기소화성 · 저소음 | 방폭(Ex) · 방습 코팅 · 내진동 ·<br/>염해 대응 |
+| 옵션 배지 | 내진(지진에 견딤) ·<br/>강제 송풍(AF) · 저소음 | 자기소화성(스스로 꺼짐) ·<br/>저소음 | 방폭(폭발 방지) · 방습 코팅 ·<br/>내진동(진동에 견딤) ·<br/>염해 대응(소금기에 견딤) |
 | 자재 비중(BOM, %)<br/>구리 · 규소강판 ·<br/>에폭시 · 절연재 · 외함 | 38 · 27 · 14 · 9 · 12 | 35 · 29 · 15 · 9 · 12 | 36 · 25 · 16 · 10 · 13 |
-| 견적 범위 · 샘플<br/>(구리 지수 100) | ₩48.2 ~ 53.1백만 | ₩26.8 ~ 29.6백만 | ₩41.5 ~ 47.2백만 |
+| 견적 범위 · 샘플<br/>(구리 지수 100) | 4,820만~5,310만 원 | 2,680만~2,960만 원 | 4,150만~4,720만 원 |
 | 마진율 · 샘플,<br/>손익분기<br/>구리 지수 | 8.4% · 122.1 | 9.1% · 123.9 | 7.2% · 118.9 |
 | 납기 · 샘플<br/>표준 / 긴급 | 25일 (5주) / 18일 (3주) | 22일 (4주) / 15일 (2주) | 28일 (6주) / 21일 (3주) |
 
@@ -189,14 +190,14 @@ Vite · Svelte 5 · TypeScript · PixiJS 8 (WebGL) · ECharts 5
 ```mermaid
 flowchart TB
     accTitle: 모듈 구조 1 · 앱 뼈대와 데이터
-    accDescr: main.ts가 App.svelte를 띄운다. App은 안내문을 보여 주고 Header와 RfqBar를 그리며, 결과 카드 4종을 import()로 나눠 불러온다. RfqBar는 typer.ts로 요청 한 줄을 한 글자씩 보여 준다. App · RfqBar와 카드 중 BomCard · QuoteCard는 rfqPresets.ts의 데이터나 계산 함수를 쓴다(타입만 가져오는 import는 생략).
-    MAIN["main.ts<br/>mount(App)"]:::entry --> APP["App.svelte<br/>안내문<br/>고른 예시 · 카드 배치"]:::core
+    accDescr: main.ts가 App.svelte를 띄운다. App은 안내문을 보여 주고 Header와 RfqBar를 그리며, 결과 카드 4종을 import()로 나눠 불러온다. chooser.svelte.ts는 고른 예시와 화면 낭독기에 알릴 말을 갖고 있다. chooser.svelte.ts · RfqBar와 카드 중 QuoteCard는 rfqPresets.ts의 데이터나 계산 함수를 쓴다(타입만 가져오는 import와 금액 표기 함수 format.ts는 생략).
+    MAIN["main.ts<br/>mount(App)"]:::entry --> APP["App.svelte<br/>안내문<br/>카드 배치"]:::core
     APP --> HDR["Header.svelte<br/>샘플 표시<br/>설명 · 소스 링크"]:::ui
-    APP --> RFQ["RfqBar.svelte<br/>예시 고르기<br/>예시 보기 ▶︎"]:::ui
-    RFQ --> TYP["typer.ts<br/>한 글자씩 표시<br/>타이머는 하나"]:::ui
+    APP --> RFQ["RfqBar.svelte<br/>예시 보기<br/>단추 세 개 · 요청 한 줄"]:::ui
+    APP --> CHO["chooser.svelte.ts<br/>고른 예시<br/>낭독기에 알릴 말"]:::ui
     APP -. "import()" .-> CARDS["결과 카드 4종<br/>별도 청크"]:::card
-    APP & RFQ --> DATA[("rfqPresets.ts<br/>예시 3종<br/>샘플 계산식<br/>원가 구성")]:::data
-    CARDS -- "BomCard · QuoteCard" --> DATA
+    CHO & RFQ --> DATA[("rfqPresets.ts<br/>예시 3종<br/>샘플 계산식<br/>원가 구성")]:::data
+    CARDS -- "QuoteCard" --> DATA
     classDef entry fill:#131621,stroke:#94a3b8,color:#f8fafc,stroke-width:2px
     classDef core fill:#083344,stroke:#00f5d4,color:#ccfbf1,stroke-width:3px
     classDef ui fill:#0c1f3a,stroke:#38bdf8,color:#e0f2fe,stroke-width:2px
@@ -207,11 +208,12 @@ flowchart TB
 ```mermaid
 flowchart TB
     accTitle: 모듈 구조 2 · 결과 카드와 그리기 모듈
-    accDescr: 카드마다 그리기 모듈을 하나씩 쓴다. BomCard와 LeadtimeCard는 echartsCore.ts(ECharts 5)를, SpecCard와 QuoteCard는 각각 transformerCutaway.ts와 marginGauge.ts(PixiJS 8)를 쓴다. 두 PixiJS 모듈은 cockpitBackdrop.ts 배경을 함께 쓴다.
+    accDescr: 카드마다 그리기 모듈을 하나씩 쓴다. BomCard와 LeadtimeCard는 각각 bomChart.ts와 leadtimeChart.ts(그림 설정)를 거쳐 echartsCore.ts(ECharts 5)를, SpecCard와 QuoteCard는 각각 transformerCutaway.ts와 marginGauge.ts(PixiJS 8)를 쓴다. 두 PixiJS 모듈은 cockpitBackdrop.ts 배경을 함께 쓴다.
     SPEC["SpecCard<br/>① 설계사양"]:::card --> CUT["transformerCutaway.ts"]:::pixi
     QUOTE["QuoteCard<br/>③ 견적"]:::card --> GAUGE["marginGauge.ts"]:::pixi
-    BOM["BomCard<br/>② 자재 구성"]:::card --> EC["echartsCore.ts<br/>Treemap<br/>Custom<br/>Canvas"]:::chart
-    LEAD["LeadtimeCard<br/>④ 납기"]:::card --> EC
+    BOM["BomCard<br/>② 자재 구성"]:::card --> BCH["bomChart.ts<br/>트리맵 설정"]:::chart
+    LEAD["LeadtimeCard<br/>④ 납기"]:::card --> LCH["leadtimeChart.ts<br/>간트 설정"]:::chart
+    BCH & LCH --> EC["echartsCore.ts<br/>Treemap<br/>Custom<br/>Canvas"]:::chart
     CUT & GAUGE --> BACK["cockpitBackdrop.ts<br/>배경 그리기<br/>격자 · 스캔라인"]:::pixi
     CUT & GAUGE & BACK --> PIXI{{"PixiJS 8"}}:::lib
     EC --> ECH{{"ECharts 5"}}:::lib
@@ -235,10 +237,10 @@ npm run preview   # 빌드 결과 미리보기 → http://localhost:4173
 
 | 시험 파일 | 확인하는 것 |
 |---|---|
-| `tests/wording.test.mjs` | 안내문이 소스에 그대로 있는지, 사실과 다른 옛 문구가 소스 · README · README 그림에 없는지 |
-| `tests/screen.test.mjs` | HTML로 그린 화면에서 금액 · 비중 · 납기에 '샘플' 표시가 붙는지, 슬라이더에 이름이 있고 단추가 눌림 상태를 알리는지 |
+| `tests/wording.test.mjs` | 안내문이 소스에 그대로 있는지, 사실과 다른 옛 문구 · 어려운 낱말 · 옛 금액 표기가 소스 · README · README 그림에 없는지, 12px보다 작은 글자가 없는지 |
+| `tests/screen.test.mjs` | HTML로 그린 화면에서 첫 예시가 열려 있고 고르면 바로 바뀌는지, 금액 · 비중 · 납기에 '샘플' 표시가 붙는지, 제목 단계와 그림의 이름 · 글로 된 값이 있는지, 구리 지수 눈금이 제자리인지 |
+| `tests/charts.test.mjs` | 차트를 SVG로 그려 글자가 12px 이상이고, 폭 320~620px 카드에서 잘리거나 겹치지 않는지 |
 | `tests/presets.test.mjs` | 예시 3종의 값과 샘플 계산식(자재 비중 합계, 기준 지수의 값, 원가 합계, 손익분기점), 위 표의 숫자가 데이터와 같은지 |
-| `tests/typer.test.mjs` | 예시를 연달아 골라도 글자를 보여 주는 타이머가 하나만 도는지 |
 | `tests/build.test.mjs` | 빌드 결과에 안내문이 들어 있고 옛 문구가 없는지 |
 
 > [!IMPORTANT]
@@ -291,23 +293,26 @@ dh-instantquote/                       ← Vite + Svelte 5 정적 웹앱 (GitHub
 │   │   ├── data/                      ← 샘플 데이터
 │   │   │   └── rfqPresets.ts          ← RFQ 예시 3종 · 샘플 계산식 · 원가 구성
 │   │   ├── viz/                       ← PixiJS · ECharts 그리기 모듈
+│   │   │   ├── bomChart.ts            ← 자재 비중 트리맵 설정
 │   │   │   ├── cockpitBackdrop.ts     ← 격자 · 스캔라인 배경 (PixiJS 공용)
 │   │   │   ├── echartsCore.ts         ← ECharts 필요한 차트만 등록
+│   │   │   ├── leadtimeChart.ts       ← 납기 간트 설정
 │   │   │   ├── marginGauge.ts         ← 마진율 게이지 (0–14%, 경계 4·8%)
 │   │   │   └── transformerCutaway.ts  ← 몰드 변압기 단면 개념도
-│   │   ├── Header.svelte              ← 상단 바 · 샘플 표시 · 설명과 소스 링크
-│   │   ├── RfqBar.svelte              ← 예시 고르기 · 요청 한 줄 · 예시 보기 버튼
-│   │   └── typer.ts                   ← 요청 한 줄을 한 글자씩 보여 주는 타이머
+│   │   ├── chooser.svelte.ts          ← 고른 예시와 화면 낭독기에 알릴 말
+│   │   ├── format.ts                  ← 금액 표기 (4,820만 · 5,065만 원)
+│   │   ├── Header.svelte              ← 상단 바 · 페이지 이름 · 샘플 표시 · 설명과 소스 링크
+│   │   └── RfqBar.svelte              ← 예시 보기(단추 세 개) · 요청 한 줄
 │   ├── app.css                        ← 색 변수 · 공용 카드 스타일 · 움직임 줄이기
 │   ├── App.svelte                     ← 안내문 · 화면 조립 · 카드 배치
 │   └── main.ts                        ← 앱 진입점 (mount)
 ├── tests/                             ← Node 내장 실행기로 돌리는 시험
 │   ├── build.test.mjs                 ← 빌드 결과의 안내문과 제목
+│   ├── charts.test.mjs                ← 차트 글자의 크기와 겹침
 │   ├── presets.test.mjs               ← 예시 값 · 샘플 계산식 · README 표
-│   ├── screen.test.mjs                ← 샘플 표시 · 슬라이더와 단추의 접근성
+│   ├── screen.test.mjs                ← 첫 화면 · 예시 바꾸기 · 샘플 표시 · 접근성
 │   ├── texts.mjs                      ← 시험이 함께 쓰는 안내문과 옛 문구 목록
-│   ├── typer.test.mjs                 ← 글자 표시 타이머
-│   └── wording.test.mjs               ← 안내문 · 옛 문구
+│   └── wording.test.mjs               ← 안내문 · 옛 문구 · 글자 크기
 ├── .gitignore                         ← 빌드 산출물 · 비공개 자료 제외
 ├── index.html                         ← HTML 뼈대 · 공유 정보 · 웹폰트
 ├── LICENSE                            ← MIT 라이선스
@@ -324,7 +329,7 @@ dh-instantquote/                       ← Vite + Svelte 5 정적 웹앱 (GitHub
 
 ## 📌 안내
 
-구상을 보여 주려고 만든 예시 화면이며, 실제 견적 시스템이 아닙니다.
+포트폴리오에 싣기 위해 만든 예시 화면이며, 실제 견적 시스템이 아닙니다. 고객사에 넘긴 시스템도 아닙니다.
 표시되는 값은 모두 샘플입니다. 고객의 시스템이나 데이터를 옮긴 것이 아닙니다.
 화면이 다른 곳에서 받아 오는 것은 글꼴뿐입니다(Pretendard는 jsDelivr, JetBrains Mono는 Google Fonts).
 WebGL 미지원 환경에서는 일부 시각화가 제한될 수 있습니다.

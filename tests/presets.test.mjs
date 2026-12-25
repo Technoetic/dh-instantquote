@@ -2,12 +2,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { COPPER_WEIGHT, RFQ_PRESETS, adjustMargin, adjustQuote, costBreakdown } from '../src/lib/data/rfqPresets.ts'
+import { man, won } from '../src/lib/format.ts'
 import { read } from './texts.mjs'
 
 const INDEXES = Array.from({ length: 140 - 80 + 1 }, (_, i) => 80 + i)   // 슬라이더 범위
 const lastDay = (stages) => Math.max(...stages.map((s) => s.start + s.days))
 const breakEven = (quote) => 100 + quote.marginPct / COPPER_WEIGHT
-const million = (v) => (v / 100).toFixed(1)
 
 test('예시는 세 건이고 이름이 서로 다르다', () => {
   assert.equal(RFQ_PRESETS.length, 3)
@@ -15,9 +15,22 @@ test('예시는 세 건이고 이름이 서로 다르다', () => {
   assert.equal(new Set(RFQ_PRESETS.map((p) => p.chip)).size, 3)
 })
 
-for (const { chip, rfqLine, bom, quote, leadtime } of RFQ_PRESETS) {
+test('금액은 포트폴리오와 같은 꼴로 쓴다', () => {
+  const [first] = RFQ_PRESETS
+  assert.equal(`${man(first.quote.low)}~${won(first.quote.high)}`, '4,820만~5,310만 원')
+  assert.equal(won(5065.4), '5,065만 원')
+  assert.equal(won(-344), '-344만 원')
+  assert.equal(won(-0.2), '0만 원')
+})
+
+for (const { chip, rfqLine, subtitle, bom, quote, leadtime } of RFQ_PRESETS) {
   test(`${chip}: 자재 비중을 더하면 100이다`, () => {
     assert.equal(bom.reduce((sum, node) => sum + node.value, 0), 100)
+  })
+
+  test(`${chip}: 요청 한 줄과 쉬운 설명이 비어 있지 않다`, () => {
+    assert.ok(rfqLine.length > 20 && subtitle.length > 10)
+    assert.ok(read('README.md').includes(subtitle), `README에 없다: ${subtitle}`)
   })
 
   test(`${chip}: 구리 지수 100이면 기준 견적 범위와 마진율이 그대로 나온다`, () => {
@@ -31,7 +44,7 @@ for (const { chip, rfqLine, bom, quote, leadtime } of RFQ_PRESETS) {
       const [low, high] = adjustQuote(quote.low, quote.high, index)
       const sum = steps.reduce((all, step) => all + step.value, 0)
       assert.deepEqual(steps.map((step) => step.name), ['재료비', '가공비', '관리비', '이익'])
-      assert.ok(Math.abs(sum - total) <= 2, `지수 ${index}: 항목 합 ${sum}, 합계 ${total}`)   // 다섯 번 반올림한 차이
+      assert.equal(sum, total, `지수 ${index}: 항목 합 ${sum}, 합계 ${total}`)   // 화면에서 더해 봐도 맞는다
       assert.ok(Math.abs((low + high) / 2 - total) <= 1, `지수 ${index}: 가운데 ${(low + high) / 2}, 합계 ${total}`)
     }
   })
@@ -69,7 +82,7 @@ for (const { chip, rfqLine, bom, quote, leadtime } of RFQ_PRESETS) {
     for (const shown of [
       `- **${chip}** — \`${rfqLine}\``,
       `| ${bom.map((node) => node.value).join(' · ')} |`,
-      `| ₩${million(quote.low)} ~ ${million(quote.high)}백만 |`,
+      `| ${man(quote.low)}~${won(quote.high)} |`,
       `| ${quote.marginPct}% · ${breakEven(quote).toFixed(1)} |`,
       `| ${lastDay(leadtime.standard)}일 (${leadtime.standardWeeks}주) / ${lastDay(leadtime.rush)}일 (${leadtime.rushWeeks}주) |`,
     ]) assert.ok(readme.includes(shown), `README에 없다: ${shown}`)

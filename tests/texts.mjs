@@ -6,13 +6,19 @@ import { fileURLToPath } from 'node:url'
 export const ROOT = fileURLToPath(new URL('../', import.meta.url))
 
 // 화면 위쪽에 늘 보이는 안내문. 이 문장 그대로여야 한다
-export const NOTICE = '미리 적어 둔 예시 세 건(샘플 값)을 보여 주는 화면입니다. 준비된 예시이며 AI를 부르지 않습니다.'
+export const NOTICE = '미리 적어 둔 견적 예시 세 건을 보여 줍니다. 준비된 예시이며 AI를 부르지 않습니다. 포트폴리오에 싣기 위해 2026년 6월에 만든 공개 화면이고, 고객사에 넘긴 시스템이 아닙니다. 금액과 납기는 모두 샘플입니다.'
+
+// 안내문 안에서도 이 문장은 글자 하나 바꾸지 않는다
+export const NO_AI = '준비된 예시이며 AI를 부르지 않습니다.'
 
 // 사실과 다른 옛 문구. 어디에도 다시 나오면 안 된다
 export const FORBIDDEN = ['추론 엔진', '응답 {', 'AI 분석', 'AI 견적 엔진', '60초', 'ms</']
 
 // 샘플이라는 표시 없이 쓰던 옛 이름표
 export const UNMARKED = ['예상 견적', '예상 마진율', '원가 산출 분해', '(현재)', '구리 시세 연동', '견적 레인지']
+
+// 쉬운 말로 바꾼 낱말, 포트폴리오와 맞춘 금액 표기의 옛 꼴, 없앤 단추
+export const RETIRED = ['슈퍼사이클', 'ODM', '무유증', '₩', '백만', '예시 보기 ▶', '한 글자씩']
 
 export const read = (path) => readFileSync(join(ROOT, path), 'utf8')
 

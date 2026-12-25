@@ -14,6 +14,7 @@
   --text-dim: #7C8BA1;
   --mono: 'JetBrains Mono', 'Pretendard', 'Malgun Gothic', monospace;
   --sans: 'Pretendard', system-ui, sans-serif;
+  --side: 28px;   /* 화면 양옆 여백 */
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; }
@@ -39,14 +40,22 @@ body {
 }
 .viz-card .hd {
   padding: 14px 18px; border-bottom: 1px solid var(--panel-line); font-weight: 600;
-  display: flex; justify-content: space-between; align-items: center;
-  flex: 0 0 auto;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 6px 12px; flex: 0 0 auto;
 }
+.viz-card .hd h2 { font-size: 16px; font-weight: 600; }
 /* 헤더 다음 본문 영역들이 남는 높이를 채움 */
 .viz-card > .body, .viz-card > .tree, .viz-card > .gantt { flex: 1 1 auto; }
 .viz-card .hd .no { color: var(--cyan); font-family: var(--mono); margin-right: 6px; }
-.viz-card .hd .note { font-size: 11px; color: var(--text-dim); margin-left: 6px; }
+.viz-card .hd .note { font-size: 12px; font-weight: 400; color: var(--text-dim); margin-left: 6px; }
 .viz-card:hover { border-color: var(--cyan-dim); }
+
+/* 화면에는 보이지 않고 화면 낭독기만 읽는 글. 카드 안에 붙여 두어 페이지 길이를 늘리지 않는다 */
+.viz-card { position: relative; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 600px) { :root { --side: 16px; } }
 
 /* 움직임 줄이기: 애니메이션 없이 한 번에 보여 준다(순서대로 나타나는 지연도 없앤다) */
 @media (prefers-reduced-motion: reduce) {

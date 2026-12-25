@@ -9,6 +9,7 @@ export interface QuoteResult {
   marginPct: number            // 기준 마진율(%)
 }
 export interface LeadtimeStage { name: string; start: number; days: number } // start=착수일(offset)
+// 공정의 일수와 단추에 적는 주 수(standardWeeks·rushWeeks)는 따로 적어 둔 샘플이다. 서로 환산되지 않는다
 export interface LeadtimeResult { standard: LeadtimeStage[]; rush: LeadtimeStage[]; standardWeeks: number; rushWeeks: number }
 export interface RfqPreset {
   key: string
@@ -27,7 +28,7 @@ export const RFQ_PRESETS: RfqPreset[] = [
     key: 'datacenter',
     chip: '데이터센터',
     rfqLine: '22.9kV / 2000kVA / 몰드 / AI 데이터센터 / 내진 / 8월 납기',
-    subtitle: 'AI 슈퍼사이클 · 고부하 · 내진 요구',
+    subtitle: '전기를 많이 쓰는 곳 · 지진에 견디는 설계',
     spec: {
       items: [
         { label: '1차 전압', value: '22.9 kV' },
@@ -38,7 +39,7 @@ export const RFQ_PRESETS: RfqPreset[] = [
         { label: '절연등급', value: 'F종 (155℃)' },
         { label: '외함', value: 'IP31 강제냉각' },
       ],
-      options: ['내진 설계', 'AF 강제송풍', '저소음'],
+      options: ['내진(지진에 견딤)', '강제 송풍(AF)', '저소음'],
     },
     bom: [
       { name: '권선 (구리)', value: 38, material: 'copper' },
@@ -74,7 +75,7 @@ export const RFQ_PRESETS: RfqPreset[] = [
     key: 'parking',
     chip: '지하주차장',
     rfqLine: '22.9kV / 1000kVA / 몰드 / 지하주차장 / 9월 납기',
-    subtitle: '도심 빌딩 · 자기소화성 · 무유증',
+    subtitle: '도심 건물 · 불이 붙어도 스스로 꺼지는 소재 · 기름을 쓰지 않는 방식',
     spec: {
       items: [
         { label: '1차 전압', value: '22.9 kV' },
@@ -85,7 +86,7 @@ export const RFQ_PRESETS: RfqPreset[] = [
         { label: '절연등급', value: 'F종 (155℃)' },
         { label: '외함', value: 'IP21' },
       ],
-      options: ['자기소화성', '저소음'],
+      options: ['자기소화성(스스로 꺼짐)', '저소음'],
     },
     bom: [
       { name: '권선 (구리)', value: 35, material: 'copper' },
@@ -121,7 +122,7 @@ export const RFQ_PRESETS: RfqPreset[] = [
     key: 'marine',
     chip: '해상용',
     rfqLine: '6.6kV / 1500kVA / 몰드 / 해상플랜트 / 방폭 / 11월 납기',
-    subtitle: '특수환경 ODM · 방폭 · 방습·내진동',
+    subtitle: '바다 위 시설 · 폭발을 막고 습기와 진동에 견디는 설계',
     spec: {
       items: [
         { label: '1차 전압', value: '6.6 kV' },
@@ -132,7 +133,7 @@ export const RFQ_PRESETS: RfqPreset[] = [
         { label: '절연등급', value: 'H종 (180℃)' },
         { label: '외함', value: 'IP56 방식' },
       ],
-      options: ['방폭(Ex)', '방습 코팅', '내진동', '염해 대응'],
+      options: ['방폭(폭발 방지)', '방습 코팅', '내진동(진동에 견딤)', '염해 대응(소금기에 견딤)'],
     },
     bom: [
       { name: '권선 (구리)', value: 36, material: 'copper' },
@@ -198,16 +199,19 @@ export function costBreakdown(quote: QuoteResult, copperIdx: number): { steps: C
   const cost = adjMid * (1 - margin / 100)          // 총 원가
   const profit = adjMid - cost                       // 이익(음수 가능 = 역마진)
   // 원가 안의 비율은 가정값: 재료비 64% / 가공비 23% / 관리비 13%
-  const material = cost * 0.64
-  const process = cost * 0.23
-  const overhead = cost * 0.13
+  const total = Math.round(adjMid)
+  const process = Math.round(cost * 0.23)
+  const overhead = Math.round(cost * 0.13)
+  const gain = Math.round(profit)
+  // 만원 단위로 보여 주므로, 반올림 차이(1~2만 원)는 가장 큰 재료비에 넣어 네 항목의 합이 합계와 꼭 맞게 한다
+  const material = total - process - overhead - gain
   return {
-    total: Math.round(adjMid),
+    total,
     steps: [
-      { name: '재료비', value: Math.round(material), kind: 'material' },
-      { name: '가공비', value: Math.round(process), kind: 'process' },
-      { name: '관리비', value: Math.round(overhead), kind: 'overhead' },
-      { name: '이익', value: Math.round(profit), kind: 'margin' },
+      { name: '재료비', value: material, kind: 'material' },
+      { name: '가공비', value: process, kind: 'process' },
+      { name: '관리비', value: overhead, kind: 'overhead' },
+      { name: '이익', value: gain, kind: 'margin' },
     ],
   }
 }

@@ -4,11 +4,11 @@
 </script>
 
 <header>
-  <div class="brand">
+  <h1 class="brand">
     <span class="logo">DH</span>
     <span class="title">InstantQuote</span>
     <span class="tag mono">견적 예시 화면</span>
-  </div>
+  </h1>
   <div class="right">
     <span class="sample mono">예시 화면 · 모든 값은 샘플</span>
     <a href={PORTFOLIO}>포트폴리오 설명</a>
@@ -18,8 +18,8 @@
 
 <style>
   header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-    gap: 10px 20px; padding: 18px 28px; border-bottom: 1px solid var(--panel-line); }
-  .brand { display: flex; align-items: baseline; gap: 10px; }
+    gap: 10px 20px; padding: 18px var(--side); border-bottom: 1px solid var(--panel-line); }
+  .brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: 16px; font-weight: 400; }
   .logo { font-weight: 800; font-size: 22px; color: var(--cyan);
     letter-spacing: 0.04em; }
   .title { font-weight: 700; font-size: 20px; letter-spacing: -0.01em; }
