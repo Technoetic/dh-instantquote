@@ -3,6 +3,7 @@
   import { prefersReducedMotion } from 'svelte/motion'
   import { echarts } from '../viz/echartsCore'
   import { bomOption } from '../viz/bomChart'
+  import { drawChart, fitChart } from '../viz/fitChart'
   import type { BomNode } from '../data/rfqPresets'
 
   let { bom }: { bom: BomNode[] } = $props()
@@ -11,13 +12,13 @@
   let ro: ResizeObserver | null = null
 
   function renderChart() {
-    chart?.setOption(bomOption(bom, !prefersReducedMotion.current))
+    drawChart(chart, el, bomOption(bom, !prefersReducedMotion.current))
   }
 
   onMount(() => {
     chart = echarts.init(el)
     renderChart()
-    ro = new ResizeObserver(() => chart?.resize())
+    ro = new ResizeObserver(() => fitChart(chart, el))
     ro.observe(el)
   })
   // prop(bom) 변경 시 차트 갱신 — {#key} 제거 후 리마운트 없이 반응

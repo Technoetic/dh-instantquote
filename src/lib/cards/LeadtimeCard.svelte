@@ -3,6 +3,7 @@
   import { prefersReducedMotion } from 'svelte/motion'
   import { echarts } from '../viz/echartsCore'
   import { leadtimeOption } from '../viz/leadtimeChart'
+  import { drawChart, fitChart } from '../viz/fitChart'
   import type { LeadtimeResult } from '../data/rfqPresets'
 
   let { leadtime }: { leadtime: LeadtimeResult } = $props()
@@ -15,15 +16,14 @@
   const modeName = $derived(mode === 'standard' ? '표준' : '긴급')
 
   function render() {
-    const option = leadtimeOption(stages, mode, !prefersReducedMotion.current)
-    chart?.setOption(option, true)
+    drawChart(chart, el, leadtimeOption(stages, mode, !prefersReducedMotion.current), true)
   }
 
   $effect(() => { render() })
   onMount(() => {
     chart = echarts.init(el)
     render()
-    ro = new ResizeObserver(() => chart?.resize())
+    ro = new ResizeObserver(() => fitChart(chart, el))
     ro.observe(el)
   })
   onDestroy(() => { ro?.disconnect(); chart?.dispose() })

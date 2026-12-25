@@ -10,7 +10,7 @@ import { createServer } from 'vite'
 import { ROOT } from './texts.mjs'
 
 const CARDS = [288, 320, 340, 360, 380, 400, 480, 620]   // 카드 폭(288은 320px 화면). 그림은 양옆 여백 18px과 테두리를 뺀 폭에 그린다
-let vite, cacheDir, presets, colors, bomOption, leadtimeOption
+let vite, cacheDir, presets, colors, bomOption, leadtimeOption, fitChart, drawChart
 
 before(async () => {
   cacheDir = mkdtempSync(join(tmpdir(), 'dh-instantquote-charts-'))
@@ -22,6 +22,7 @@ before(async () => {
   ;({ RFQ_PRESETS: presets, MATERIAL_COLORS: colors } = await vite.ssrLoadModule('/src/lib/data/rfqPresets.ts'))
   ;({ bomOption } = await vite.ssrLoadModule('/src/lib/viz/bomChart.ts'))
   ;({ leadtimeOption } = await vite.ssrLoadModule('/src/lib/viz/leadtimeChart.ts'))
+  ;({ fitChart, drawChart } = await vite.ssrLoadModule('/src/lib/viz/fitChart.ts'))
   echarts.use([SVGRenderer])
 })
 
@@ -114,4 +115,33 @@ test('자재 그림: 다섯 자재 모두 글자와 칸 색의 대비가 4.5:1 �
     assert.equal(attrs.match(/fill="([^"]+)"/)[1].toUpperCase(), node.label.color)
     assert.doesNotMatch(attrs, /stroke/)
   }
+})
+
+test('자재 그림: 예시를 바꿀 때 카드가 높아져도 칸이 그림 아래까지 찬다', async () => {
+  // 브라우저 대신 카드의 크기와 차트를 이어 주는 자리. 나머지는 ECharts가 실제로 계산한다
+  const el = { clientWidth: 586, clientHeight: 304 }
+  const real = echarts.init(null, null, { renderer: 'svg', ssr: true, width: el.clientWidth, height: el.clientHeight })
+  const chart = {
+    getWidth: () => real.getWidth(), getHeight: () => real.getHeight(),
+    setOption: (...args) => real.setOption(...args),
+    resize: () => real.resize({ width: el.clientWidth, height: el.clientHeight }),
+  }
+  const zr = real.getZr()
+  const lowest = () => Math.max(...zr.storage.getDisplayList(true).filter((shape) => shape.type === 'rect' && shape.style.fill?.colorStops).map((shape) => {
+    const box = shape.getBoundingRect().clone()
+    box.applyTransform(shape.getComputedTransform())
+    return box.y + box.height
+  }))
+  drawChart(chart, el, bomOption(presets[0].bom, true))
+  assert.ok(el.clientHeight - lowest() <= 4)
+
+  el.clientHeight = 332   // 새 예시의 글이 길어 옆 카드와 함께 높아졌다
+  drawChart(chart, el, bomOption(presets[2].bom, true))
+  zr.animation.update()
+  fitChart(chart, el)     // 크기를 지켜보던 ResizeObserver도 한 번 부른다
+  await new Promise((done) => setTimeout(done, 900))
+  zr.animation.update()   // 0.75초 동안의 움직임이 끝난 장면
+  const gap = el.clientHeight - lowest()
+  real.dispose()
+  assert.ok(gap <= 4, `아래쪽 ${gap}px이 비었다`)
 })
