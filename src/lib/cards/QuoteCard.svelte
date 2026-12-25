@@ -48,16 +48,21 @@
 </script>
 
 <div class="card viz-card card--anchor">
-  <div class="hd"><span class="no">03</span> 견적 <span class="note mono">구리 지수에 따라 다시 계산</span></div>
+  <div class="hd">
+    <span><span class="no">03</span> 견적 <span class="note mono">샘플</span></span>
+    <span class="note mono">구리 지수에 따라 다시 계산</span>
+  </div>
   <div class="body">
-    <div class="left">
+    <div class="price">
       <!-- 단일 KPI: 견적 금액이 화면의 주인공 -->
       <div class="kpi-label mono">견적 범위 · 샘플</div>
       <div class="kpi">
-        <span class="cur">₩</span><span class="amt mono">{won(range[0] * grow)}</span><span class="unit">백만</span>
+        <span class="sum"><span class="cur">₩</span><span class="amt mono">{won(range[0] * grow)}</span><span class="unit">백만</span></span>
         <span class="tilde">~</span>
-        <span class="cur">₩</span><span class="amt mono">{won(range[1] * grow)}</span><span class="unit">백만</span>
+        <span class="sum"><span class="cur">₩</span><span class="amt mono">{won(range[1] * grow)}</span><span class="unit">백만</span></span>
       </div>
+    </div>
+    <div class="control">
       <div class="sliderbox">
         <div class="slabel">
           <label for="copper-index">구리 지수</label>
@@ -104,7 +109,8 @@
 <style>
   /* 앵커 카드 — 4카드 중 유일하게 시각 차등 */
   .card { position: relative; background: var(--panel);
-    border: 1px solid var(--panel-line); border-radius: 14px; }
+    border: 1px solid var(--panel-line); border-radius: 14px;
+    container-type: inline-size; }   /* 아래 cqi와 @container가 이 카드의 폭을 기준으로 삼는다 */
   .card--anchor {
     background: linear-gradient(180deg, #172238 0%, #131C2E 32%);
     border-color: rgba(34,211,238,0.25);
@@ -118,16 +124,20 @@
   .hd { padding: 14px 18px; border-bottom: 1px solid var(--panel-line); font-weight: 600; }
   .no { color: var(--cyan); font-family: var(--mono); margin-right: 6px; }
   .note { font-size: 11px; color: var(--text-dim); margin-left: 6px; }
-  .body { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; padding: 16px 18px 10px;
-    align-items: center; }
+  .body { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); column-gap: 16px;
+    padding: 16px 18px 10px; align-content: center; align-items: center; }
 
   /* KPI — 화면 단일 주인공 */
   .kpi-label { font-size: 11px; color: var(--text-dim); letter-spacing: 0.04em; margin-bottom: 6px; }
-  .kpi { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; line-height: 1.1; }
-  .kpi .amt { font-size: 40px; font-weight: 700; color: #F2F8FD; letter-spacing: -0.01em; }
-  .kpi .cur { font-size: 18px; font-weight: 600; color: var(--text-dim); margin-right: 1px; }
-  .kpi .unit { font-size: 15px; color: var(--text-dim); margin-left: 1px; }
-  .kpi .tilde { font-size: 22px; color: var(--text-dim); margin: 0 6px; }
+  /* 금액은 통화 기호·숫자·단위가 한 덩어리라, 줄이 바뀌어도 '~' 앞뒤에서만 바뀐다.
+     글자는 카드 폭에 맞춰 줄어 한 줄에 들어간다. 첫 font-size는 cqi를 모르는 브라우저용이다 */
+  .kpi { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: .16em; line-height: 1.1;
+    font-size: 30px; font-size: min(40px, 6.2cqi); }
+  .kpi .sum { display: inline-flex; align-items: baseline; gap: .08em; white-space: nowrap; }
+  .kpi .amt { font-weight: 700; color: #F2F8FD; letter-spacing: -0.01em; }
+  .kpi .cur { font-size: .45em; font-weight: 600; color: var(--text-dim); }
+  .kpi .unit { font-size: .375em; color: var(--text-dim); }
+  .kpi .tilde { font-size: .55em; color: var(--text-dim); }
 
   .sliderbox { margin-top: 18px; }
   .slabel { display: flex; justify-content: space-between; font-size: 12px;
@@ -138,9 +148,16 @@
     color: var(--text-dim); margin-top: 4px; }
   .hint { font-size: 11px; color: var(--text-dim); margin-top: 12px; }
 
-  .right { display: flex; flex-direction: column; align-items: center; }
+  .right { grid-area: 1 / 2 / span 2; display: flex; flex-direction: column; align-items: center; }
   .gauge { height: 150px; width: 100%; }
   .gauge-cap { font-size: 11px; color: var(--text-dim); margin-top: -8px; }
+
+  /* 휴대폰 폭: 금액은 카드 폭을 다 쓰고, 그 아래에 슬라이더와 게이지가 나란히 선다 */
+  @container (max-width: 400px) {
+    .price { grid-column: 1 / -1; }
+    .right { grid-row: 2; }
+    .kpi { font-size: min(40px, 10.6cqi); }
+  }
 
   /* 원가 구성 */
   .cost { padding: 0 18px 16px; margin-top: auto; }

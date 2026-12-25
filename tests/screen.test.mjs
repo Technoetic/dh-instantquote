@@ -7,6 +7,7 @@ import { after, before, test } from 'node:test'
 import { createServer } from 'vite'
 import { NOTICE, ROOT } from './texts.mjs'
 
+const million = (v) => (v / 100).toFixed(1)
 let vite, cacheDir, draw, presets
 
 before(async () => {
@@ -49,7 +50,6 @@ test('예시는 이름이 붙은 단추 세 개이고, 고르기 전에는 예�
 })
 
 test('카드 네 장의 금액, 비중, 납기에 샘플 표시가 붙는다', async () => {
-  const million = (v) => (v / 100).toFixed(1)
   for (const { spec, bom, quote, leadtime } of presets) {
     const specCard = await draw('/src/lib/cards/SpecCard.svelte', { spec })
     assert.ok(specCard.text.startsWith('01 설계사양 샘플 '), specCard.text)
@@ -58,6 +58,7 @@ test('카드 네 장의 금액, 비중, 납기에 샘플 표시가 붙는다', a
     assert.ok(bomCard.text.startsWith('02 자재 구성(BOM) 비중(%) · 샘플'), bomCard.text)
 
     const quoteCard = await draw('/src/lib/cards/QuoteCard.svelte', { quote })
+    assert.ok(quoteCard.text.startsWith('03 견적 샘플 '), quoteCard.text)
     for (const words of [
       `견적 범위 · 샘플 ₩ ${million(quote.low)} 백만 ~ ₩ ${million(quote.high)} 백만`,
       '마진율 · 샘플',
@@ -69,6 +70,16 @@ test('카드 네 장의 금액, 비중, 납기에 샘플 표시가 붙는다', a
 
     const leadtimeCard = await draw('/src/lib/cards/LeadtimeCard.svelte', { leadtime })
     assert.equal(leadtimeCard.text, `04 납기 시나리오 샘플 표준 ${leadtime.standardWeeks}주 긴급 ${leadtime.rushWeeks}주`)
+  }
+})
+
+test('견적 카드의 번호와 제목, 금액의 통화 기호와 단위가 떨어지지 않게 묶여 있다', async () => {
+  for (const { quote } of presets) {
+    const { html } = await draw('/src/lib/cards/QuoteCard.svelte', { quote })
+    const tags = html.replace(/ class="[^"]*"/g, '')
+    const amount = (v) => `<span><span>₩</span><span>${million(v)}</span><span>백만</span></span>`
+    assert.ok(tags.includes('<div><span><span>03</span> 견적 <span>샘플</span></span> <span>구리 지수에 따라 다시 계산</span></div>'), tags)
+    assert.ok(tags.includes(`<div>${amount(quote.low)} <span>~</span> ${amount(quote.high)}</div>`), tags)
   }
 })
 
