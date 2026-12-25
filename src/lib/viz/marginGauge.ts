@@ -16,7 +16,8 @@ const angFor = (m: number) => {
 
 interface Spark { x: number; y: number; vx: number; vy: number; life: number; color: number }
 
-export async function mountGauge(el: HTMLElement): Promise<GaugeHandle> {
+/** still이면 바늘이 흔들리지 않고 값이 바뀔 때 한 번만 다시 그린다(움직임 줄이기). */
+export async function mountGauge(el: HTMLElement, still = false): Promise<GaugeHandle> {
   const app = new Application()
   await app.init({ backgroundAlpha: 0, antialias: true, resizeTo: el, resolution: 2, autoDensity: true })
   el.appendChild(app.canvas)
@@ -149,9 +150,21 @@ export async function mountGauge(el: HTMLElement): Promise<GaugeHandle> {
 
     label.text = `${cur.toFixed(1)}%`
     label.style.fill = col
+
+    // 위험 경고색 (마진 < 4%): 호흡 제거 → 카드 하단 고정 그라데이션(계기 톤)
+    vignette.clear()
+    if (cur < 4) {
+      const bands = 8
+      for (let i = 0; i < bands; i++) {
+        const y = H * (0.6 + (0.4 * i) / bands)
+        const a = 0.012 * (i + 1)
+        vignette.rect(0, y, W, H / bands + 1).fill({ color: 0xDC2626, alpha: a })
+      }
+    }
   }
 
-  app.ticker.add((t) => {
+  if (still) app.ticker.stop()
+  else app.ticker.add((t) => {
     const dt = t.deltaMS
     backdrop.tick(dt)
 
@@ -183,21 +196,17 @@ export async function mountGauge(el: HTMLElement): Promise<GaugeHandle> {
       p.g.x = p.s.x; p.g.y = p.s.y; p.g.alpha = p.s.life
     }
 
-    // 위험 경고색 (마진 < 4%): 호흡 제거 → 카드 하단 고정 그라데이션(계기 톤)
-    vignette.clear()
-    if (cur < 4) {
-      const bands = 8
-      for (let i = 0; i < bands; i++) {
-        const y = H * (0.6 + (0.4 * i) / bands)
-        const a = 0.012 * (i + 1)
-        vignette.rect(0, y, W, H / bands + 1).fill({ color: 0xDC2626, alpha: a })
-      }
-    }
-
     render()
   })
 
-  function update(marginPct: number) { target = marginPct }
+  function update(marginPct: number) {
+    target = marginPct
+    if (still) {
+      cur = marginPct
+      render()
+      app.render()
+    }
+  }
   update(8)
   cur = 8 // 첫 표시는 즉시
 

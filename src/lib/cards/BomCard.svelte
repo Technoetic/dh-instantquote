@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte'
+  import { prefersReducedMotion } from 'svelte/motion'
   import { echarts } from '../viz/echartsCore'
   import { MATERIAL_COLORS, COPPER_WEIGHT, type BomNode } from '../data/rfqPresets'
 
@@ -29,16 +30,16 @@
       tooltip: {
         formatter: (p: any) => {
           const base = `${p.data?.label ?? p.name}: ${p.value}%`
-          // 구리는 견적 모델(copperWeight)과 동일 출처로 시세 민감도 표시
+          // 구리는 견적 카드의 계산식과 같은 가중치로 마진율 변화를 알려 준다
           if (p.data?.material === 'copper') {
             const pp = (10 * COPPER_WEIGHT).toFixed(1)
-            return `${base}<br/><span style="color:#7C8BA1">구리 시세 +10% → 원가 +${pp}%p</span>`
+            return `${base}<br/><span style="color:#7C8BA1">구리 지수 +10 → 마진율 −${pp}%p (샘플 계산식)</span>`
           }
           return base
         },
         backgroundColor: '#0E1726', borderColor: '#1F2A3D', textStyle: { color: '#E5EDF5' },
       },
-      animationDuration: 750, animationEasing: 'cubicOut',
+      animation: !prefersReducedMotion.current, animationDuration: 750, animationEasing: 'cubicOut',
       series: [{
         type: 'treemap', roam: false, nodeClick: false, breadcrumb: { show: false },
         label: {
@@ -68,7 +69,7 @@
 </script>
 
 <div class="card viz-card">
-  <div class="hd"><span><span class="no">02</span> BOM 자재 구성 <span class="note mono">중량/원가 비중(%)</span></span></div>
+  <div class="hd"><span><span class="no">02</span> 자재 구성(BOM) <span class="note mono">비중(%) · 샘플</span></span></div>
   <div class="tree" bind:this={el}></div>
 </div>
 

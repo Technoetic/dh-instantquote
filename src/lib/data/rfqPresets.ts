@@ -5,7 +5,7 @@ export interface SpecResult {
 }
 export interface BomNode { name: string; value: number; material: 'copper' | 'steel' | 'epoxy' | 'insul' | 'etc' }
 export interface QuoteResult {
-  low: number; high: number    // 견적 레인지 (만원)
+  low: number; high: number    // 견적 범위 (만원)
   marginPct: number            // 기준 마진율(%)
 }
 export interface LeadtimeStage { name: string; start: number; days: number } // start=착수일(offset)
@@ -13,7 +13,7 @@ export interface LeadtimeResult { standard: LeadtimeStage[]; rush: LeadtimeStage
 export interface RfqPreset {
   key: string
   chip: string                 // 카드 라벨 (데이터센터 등)
-  rfqLine: string              // 자동타이핑될 한 줄
+  rfqLine: string              // 화면에 나오는 요청 한 줄
   subtitle: string             // 카드 보조 설명
   spec: SpecResult
   bom: BomNode[]
@@ -21,6 +21,7 @@ export interface RfqPreset {
   leadtime: LeadtimeResult
 }
 
+// 화면에 나오는 값은 모두 미리 적어 둔 샘플이다.
 export const RFQ_PRESETS: RfqPreset[] = [
   {
     key: 'datacenter',
@@ -173,11 +174,11 @@ export const MATERIAL_COLORS: Record<BomNode['material'], string> = {
   etc: '#3E5068',
 }
 
-// 구리 시세 민감도 — 구리는 BOM의 ~38% 비중. 견적/BOM tooltip이 같은 출처를 쓴다.
+// 구리 가중치: 구리 비중을 38%로 놓은 가정값. 견적 카드와 자재 카드 설명이 같은 값을 쓴다.
 export const COPPER_WEIGHT = 0.38
 
-// 구리 시세 슬라이더(80~140, 100=현재) → 마진율 변동 계산 (더미 모델: 구리는 BOM의 ~38% 비중,
-// 시세 1% 상승 시 원가 약 0.38%p 상승 → 마진율에서 차감). 시각화 전용, 물리정확 아님.
+// 샘플 계산식: 구리 지수(80~140, 100=기준)가 1 오르면 마진율을 0.38%p 낮추고 견적 범위를 0.38% 올린다.
+// 화면에 변화를 보여 주려고 만든 식이다. 실제 시세나 원가와는 맞지 않는다.
 export function adjustMargin(baseMarginPct: number, copperIdx: number, copperWeight = COPPER_WEIGHT): number {
   const deltaPct = (copperIdx - 100) * copperWeight
   return +(baseMarginPct - deltaPct).toFixed(1)
@@ -187,9 +188,8 @@ export function adjustQuote(low: number, high: number, copperIdx: number, copper
   return [Math.round(low * f), Math.round(high * f)]
 }
 
-// 원가 분해(워터폴) — 별도 가짜 단가 없이 견적·마진에서 역산.
-// 견적(중앙값) = 원가 / (1 - 마진). 원가 = 재료비 + 가공비 + 관리비.
-// 변압기 제조 통념: 재료비 비중이 가장 큼(특히 구리/규소강). 구리 시세 연동.
+// 원가 구성: 따로 정한 단가 없이 견적 중앙값과 마진율에서 거꾸로 계산한다.
+// 견적(중앙값) = 원가 / (1 - 마진율). 원가 = 재료비 + 가공비 + 관리비.
 export interface CostStep { name: string; value: number; kind: 'material' | 'process' | 'overhead' | 'margin' }
 export function costBreakdown(quote: QuoteResult, copperIdx: number): { steps: CostStep[]; total: number } {
   const mid = (quote.low + quote.high) / 2          // 견적 중앙값(만원)
@@ -197,7 +197,7 @@ export function costBreakdown(quote: QuoteResult, copperIdx: number): { steps: C
   const margin = adjustMargin(quote.marginPct, copperIdx)
   const cost = adjMid * (1 - margin / 100)          // 총 원가
   const profit = adjMid - cost                       // 이익(음수 가능 = 역마진)
-  // 원가 내부 통념 비율: 재료비 64% / 가공비 23% / 관리비 13%
+  // 원가 안의 비율은 가정값: 재료비 64% / 가공비 23% / 관리비 13%
   const material = cost * 0.64
   const process = cost * 0.23
   const overhead = cost * 0.13

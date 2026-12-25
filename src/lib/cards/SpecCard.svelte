@@ -1,42 +1,25 @@
 <script lang="ts">
-  import { onMount, onDestroy } from 'svelte'
+  import { prefersReducedMotion } from 'svelte/motion'
   import { mountCutaway, type CutawayHandle } from '../viz/transformerCutaway'
   import type { SpecResult } from '../data/rfqPresets'
 
   let { spec }: { spec: SpecResult } = $props()
   let canvasEl: HTMLDivElement
-  let handle: CutawayHandle | null = null
-  let mounted = $state(false)
-  let token = 0
 
-  // spec 변경 시 단면도(WebGL 컨텍스트 1개)를 좁게 destroy→재마운트.
-  // 토큰으로 최신 마운트만 유효 처리(async 경쟁 방지). 동시 컨텍스트 1개 초과 방지.
+  // spec이 바뀌면 앞 단면도를 지우고 다시 그린다. 늦게 준비된 옛 그림은 받자마자 지운다
   $effect(() => {
-    void spec
-    if (!mounted) return
-    const my = ++token
-    handle?.destroy()
-    handle = null
-    mountCutaway(canvasEl, spec).then(h => {
-      if (my === token) handle = h
+    let current = true
+    let handle: CutawayHandle | null = null
+    mountCutaway(canvasEl, spec, prefersReducedMotion.current).then(h => {
+      if (current) handle = h
       else h.destroy()
     })
+    return () => { current = false; handle?.destroy() }
   })
-
-  onMount(() => {
-    token++
-    const my = token
-    mountCutaway(canvasEl, spec).then(h => {
-      if (my === token) handle = h
-      else h.destroy()
-    })
-    mounted = true
-  })
-  onDestroy(() => { token++; handle?.destroy() })
 </script>
 
 <div class="card viz-card">
-  <div class="hd"><span><span class="no">01</span> 설계사양</span></div>
+  <div class="hd"><span><span class="no">01</span> 설계사양 <span class="note mono">샘플</span></span></div>
   <div class="body">
     <div class="cut" bind:this={canvasEl}></div>
     <div class="specs">

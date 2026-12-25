@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte'
+  import { prefersReducedMotion } from 'svelte/motion'
   import { echarts } from '../viz/echartsCore'
   import type { LeadtimeResult, LeadtimeStage } from '../data/rfqPresets'
 
@@ -25,7 +26,7 @@
     ])
     chart.setOption({
       grid: { left: 80, right: 56, top: 16, bottom: 28 },
-      animationDuration: 700, animationEasing: 'cubicOut',
+      animation: !prefersReducedMotion.current, animationDuration: 700, animationEasing: 'cubicOut',
       tooltip: { formatter: (p: any) => `${p.name}: ${p.value[3]}일`,
         backgroundColor: '#0E1726', borderColor: '#1F2A3D', textStyle: { color: '#E5EDF5' } },
       xAxis: {
@@ -58,7 +59,7 @@
                 type: 'text',
                 style: {
                   x: end[0] + 6, y: start[1], text: `${days}일`,
-                  fill: c1, fontSize: 11, fontFamily: 'JetBrains Mono, monospace',
+                  fill: c1, fontSize: 11, fontFamily: 'JetBrains Mono, Pretendard, Malgun Gothic, monospace',
                   verticalAlign: 'middle', textAlign: 'left',
                 },
                 silent: true,
@@ -96,10 +97,12 @@
 
 <div class="card viz-card">
   <div class="hd">
-    <span><span class="no">04</span> 납기 시나리오</span>
-    <div class="toggle">
-      <button class:on={mode==='standard'} onclick={() => mode='standard'}>표준 {leadtime.standardWeeks}주</button>
-      <button class:on={mode==='rush'} onclick={() => mode='rush'}>긴급 {leadtime.rushWeeks}주</button>
+    <span><span class="no">04</span> 납기 시나리오 <span class="note mono">샘플</span></span>
+    <div class="toggle" role="group" aria-label="납기 방식">
+      <button type="button" class:on={mode==='standard'} aria-pressed={mode==='standard'}
+        onclick={() => mode='standard'}>표준 {leadtime.standardWeeks}주</button>
+      <button type="button" class:on={mode==='rush'} aria-pressed={mode==='rush'}
+        onclick={() => mode='rush'}>긴급 {leadtime.rushWeeks}주</button>
     </div>
   </div>
   <div class="gantt" bind:this={el}></div>

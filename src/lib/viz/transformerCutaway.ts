@@ -6,7 +6,8 @@ export interface CutawayHandle { destroy: () => void }
 
 interface FlowDot { g: Graphics; side: -1 | 1; phase: number }
 
-export async function mountCutaway(el: HTMLElement, spec: SpecResult): Promise<CutawayHandle> {
+/** still이면 조립이 끝난 모습을 한 번만 그리고 멈춘다(움직임 줄이기). */
+export async function mountCutaway(el: HTMLElement, spec: SpecResult, still = false): Promise<CutawayHandle> {
   const app = new Application()
   await app.init({ background: '#0A1019', antialias: true, resizeTo: el, resolution: 2, autoDensity: true })
   el.appendChild(app.canvas)
@@ -138,8 +139,8 @@ export async function mountCutaway(el: HTMLElement, spec: SpecResult): Promise<C
   live.addChild(bushGlow)
 
   const cap = new Text({
-    text: '몰드 변압기 단면 · 통전 개념도(DEMO)',
-    style: { fill: 0x7C8BA1, fontSize: 12, fontFamily: 'JetBrains Mono, monospace' },
+    text: '몰드 변압기 단면 · 통전 개념도(예시)',
+    style: { fill: 0x7C8BA1, fontSize: 12, fontFamily: 'JetBrains Mono, Pretendard, Malgun Gothic, monospace' },
   })
   cap.anchor.set(0.5, 0); cap.x = cx; cap.y = cy + 118; cap.alpha = 0
   stage.addChild(cap)
@@ -154,8 +155,7 @@ export async function mountCutaway(el: HTMLElement, spec: SpecResult): Promise<C
   let t = 0
   const completeT = 160 + layers.length * 240 + 320
 
-  app.ticker.add((tk) => {
-    const dt = tk.deltaMS
+  function frame(dt: number) {
     t += dt
     backdrop.tick(dt)
 
@@ -218,7 +218,15 @@ export async function mountCutaway(el: HTMLElement, spec: SpecResult): Promise<C
         bushGlow.circle(cx + bx, cy - 112, 6).fill({ color: 0x22D3EE, alpha: b })
       })
     }
-  })
+  }
+
+  if (still) {
+    app.ticker.stop()
+    frame(completeT + 500)
+    app.render()
+  } else {
+    app.ticker.add((tk) => frame(tk.deltaMS))
+  }
 
   return {
     destroy() { app.destroy(true, { children: true }) },

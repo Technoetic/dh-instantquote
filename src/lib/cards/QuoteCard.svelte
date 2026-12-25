@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte'
+  import { prefersReducedMotion } from 'svelte/motion'
   import { mountGauge, type GaugeHandle } from '../viz/marginGauge'
   import { adjustMargin, adjustQuote, costBreakdown, type QuoteResult, type CostStep } from '../data/rfqPresets'
 
@@ -27,64 +28,58 @@
     const g = gauge
     g?.update(m)
   })
-  onMount(async () => { gauge = await mountGauge(gaugeEl) })
-  let raf = 0
-  onDestroy(() => { cancelAnimationFrame(raf); gauge?.destroy() })
+  onMount(async () => { gauge = await mountGauge(gaugeEl, prefersReducedMotion.current) })
+  onDestroy(() => gauge?.destroy())
 
-  // 첫 등장 시 1회 카운트업 (슬라이더 조작 시엔 즉시 반영)
-  let counted = $state(false)
-  let displayLow = $state(0)
-  let displayHigh = $state(0)
+  // 처음 나타날 때 한 번만 숫자가 올라간다. 움직임 줄이기면 바로 실제 값을 보여 준다
+  let grow = $state(1)
   onMount(() => {
+    if (prefersReducedMotion.current) return
     const t0 = performance.now()
-    const dur = 750
-    const ease = (t: number) => 1 - Math.pow(2, -10 * t)
-    const tgtL = range[0], tgtH = range[1]
+    let raf = 0
     const step = () => {
-      const p = Math.min(1, (performance.now() - t0) / dur)
-      displayLow = tgtL * ease(p)
-      displayHigh = tgtH * ease(p)
+      const p = (performance.now() - t0) / 750
+      grow = p < 1 ? 1 - Math.pow(2, -10 * p) : 1
       if (p < 1) raf = requestAnimationFrame(step)
-      else counted = true
     }
-    raf = requestAnimationFrame(step)
+    step()
+    return () => cancelAnimationFrame(raf)
   })
-  $effect(() => { if (counted) { displayLow = range[0]; displayHigh = range[1] } })
 </script>
 
 <div class="card viz-card card--anchor">
-  <div class="hd"><span class="no">03</span> 견적 레인지 <span class="note mono">구리 시세 연동</span></div>
+  <div class="hd"><span class="no">03</span> 견적 <span class="note mono">구리 지수에 따라 다시 계산</span></div>
   <div class="body">
     <div class="left">
       <!-- 단일 KPI: 견적 금액이 화면의 주인공 -->
-      <div class="kpi-label mono">예상 견적</div>
+      <div class="kpi-label mono">견적 범위 · 샘플</div>
       <div class="kpi">
-        <span class="cur">₩</span><span class="amt mono">{won(displayLow)}</span><span class="unit">백만</span>
+        <span class="cur">₩</span><span class="amt mono">{won(range[0] * grow)}</span><span class="unit">백만</span>
         <span class="tilde">~</span>
-        <span class="cur">₩</span><span class="amt mono">{won(displayHigh)}</span><span class="unit">백만</span>
+        <span class="cur">₩</span><span class="amt mono">{won(range[1] * grow)}</span><span class="unit">백만</span>
       </div>
       <div class="sliderbox">
         <div class="slabel">
-          <span>구리 시세</span>
+          <label for="copper-index">구리 지수</label>
           <span class="mono" class:hi={copperIdx>100} class:lo={copperIdx<100}>
-            {copperIdx} {copperIdx===100?'(현재)':copperIdx>100?'▲':'▼'}
+            {copperIdx} {copperIdx===100?'(기준)':copperIdx>100?'▲':'▼'}
           </span>
         </div>
-        <input type="range" min="80" max="140" bind:value={copperIdx} />
+        <input id="copper-index" type="range" min="80" max="140" bind:value={copperIdx} />
         <div class="ticks mono"><span>80</span><span>100</span><span>140</span></div>
       </div>
-      <p class="hint">사내 원가표 연동 시 정밀 견적으로 확정됩니다 (현재 샘플 모델)</p>
+      <p class="hint">샘플 계산식입니다. 실제 견적이나 원가 판단에 쓰지 마세요.</p>
     </div>
     <div class="right">
       <div class="gauge" bind:this={gaugeEl}></div>
-      <div class="gauge-cap mono">예상 마진율</div>
+      <div class="gauge-cap mono">마진율 · 샘플</div>
     </div>
   </div>
 
-  <!-- 원가 산출 분해 — 재료비→가공비→관리비→이익 = 견적 (구리 시세 연동) -->
+  <!-- 원가 구성: 재료비 + 가공비 + 관리비 + 이익 = 견적 중앙값(구리 지수에 따라 다시 계산) -->
   <div class="cost">
     <div class="cost-hd">
-      <span class="cost-title mono">원가 산출 분해</span>
+      <span class="cost-title mono">원가 구성 · 샘플 계산식</span>
       <span class="cost-total mono">합계 ₩{won(cost.total)}백만</span>
     </div>
     <div class="cost-bar">
@@ -147,7 +142,7 @@
   .gauge { height: 150px; width: 100%; }
   .gauge-cap { font-size: 11px; color: var(--text-dim); margin-top: -8px; }
 
-  /* 원가 산출 분해 */
+  /* 원가 구성 */
   .cost { padding: 0 18px 16px; margin-top: auto; }
   .cost-hd { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
   .cost-title { font-size: 11px; color: var(--text-dim); letter-spacing: 0.03em; }
