@@ -229,6 +229,7 @@ export async function mountCutaway(el: HTMLElement, spec: SpecResult, still = fa
   }
 
   return {
-    destroy() { app.destroy(true, { children: true }) },
+    // 첫 인자를 true로 주면 다른 카드가 함께 쓰는 PixiJS 자원까지 비워져 그 카드가 멈춘다
+    destroy() { app.destroy({ removeView: true }, { children: true }) },
   }
 }

@@ -36,7 +36,7 @@
 <style>
   .card { overflow: hidden; }
   .body { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 18px; }
-  .cut { height: 240px; border-radius: 10px; overflow: hidden; }
+  .cut { height: 272px; border-radius: 10px; overflow: hidden; }   /* 아래쪽 '개념도' 설명까지 보이는 높이 */
   .specs { display: flex; flex-direction: column; gap: 8px; }
   .row { display: flex; justify-content: space-between; font-size: 13px;
     padding: 6px 0; border-bottom: 1px dashed var(--panel-line); }

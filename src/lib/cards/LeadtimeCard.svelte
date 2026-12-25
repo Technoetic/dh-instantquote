@@ -78,7 +78,7 @@
         markPoint: {
           symbol: 'diamond', symbolSize: 14, silent: true,
           itemStyle: { color: c1, shadowColor: c1, shadowBlur: 8 },
-          label: { show: true, formatter: '출하', color: '#E5EDF5', fontSize: 10, position: 'right', offset: [4, 0] },
+          label: { show: true, formatter: '출하', color: '#E5EDF5', fontSize: 10, position: 'right', offset: [14, 0] },
           data: [{ coord: [totalDays, lastIdx] }],
         },
       }],

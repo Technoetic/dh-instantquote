@@ -9,9 +9,10 @@ function colorFor(m: number): number {
   if (m >= 4) return 0xF59E0B
   return 0xDC2626
 }
+// 0%는 왼쪽 끝, 14%는 오른쪽 끝. 화면은 아래로 갈수록 y가 커지므로 π → 2π로 돌아야 위쪽 반원이 된다
 const angFor = (m: number) => {
   const clamped = Math.min(MAX, Math.max(MIN, m))
-  return Math.PI - ((clamped - MIN) / (MAX - MIN)) * Math.PI
+  return Math.PI + ((clamped - MIN) / (MAX - MIN)) * Math.PI
 }
 
 interface Spark { x: number; y: number; vx: number; vy: number; life: number; color: number }
@@ -25,8 +26,8 @@ export async function mountGauge(el: HTMLElement, still = false): Promise<GaugeH
   const W = app.screen.width
   const H = app.screen.height
   const cx = W / 2
-  const cy = H * 0.84
-  const R = Math.min(W * 0.42, H * 0.72)
+  const cy = H * 0.7
+  const R = Math.min(W * 0.42, cy - 16)
 
   // --- 콕핏 백드롭 ---
   const backdrop = createCockpitBackdrop(W, H)
@@ -87,7 +88,7 @@ export async function mountGauge(el: HTMLElement, still = false): Promise<GaugeH
   const label = new Text({
     text: '', style: { fill: 0xE5EDF5, fontSize: 24, fontFamily: 'JetBrains Mono, monospace', fontWeight: '600' },
   })
-  label.anchor.set(0.5, 0.5); label.x = cx; label.y = cy - R * 0.30
+  label.anchor.set(0.5, 0.5); label.x = cx; label.y = cy + 23   // 바늘과 겹치지 않게 축 아래에 둔다
   app.stage.addChild(label)
 
   // --- 상태 (스프링) ---
@@ -132,7 +133,7 @@ export async function mountGauge(el: HTMLElement, still = false): Promise<GaugeH
     // fill 아크 + 글로우
     for (const gg of [fill, fillGlow]) {
       gg.clear()
-      gg.arc(cx, cy, R, Math.PI, ang, true).stroke({ color: col, width: 14, cap: 'round' })
+      gg.arc(cx, cy, R, Math.PI, ang).stroke({ color: col, width: 14, cap: 'round' })
     }
 
     // 바늘
@@ -148,7 +149,7 @@ export async function mountGauge(el: HTMLElement, still = false): Promise<GaugeH
     needleTip.clear()
     needleTip.circle(tx, ty, 7).fill({ color: col })
 
-    label.text = `${cur.toFixed(1)}%`
+    label.text = `${(Math.round(cur * 10) / 10 || 0).toFixed(1)}%`   // 0 근처에서 '-0.0%'가 되지 않게
     label.style.fill = col
 
     // 위험 경고색 (마진 < 4%): 호흡 제거 → 카드 하단 고정 그라데이션(계기 톤)
@@ -212,6 +213,7 @@ export async function mountGauge(el: HTMLElement, still = false): Promise<GaugeH
 
   return {
     update,
-    destroy() { app.destroy(true, { children: true }) },
+    // 첫 인자를 true로 주면 다른 카드가 함께 쓰는 PixiJS 자원까지 비워져 그 카드가 멈춘다
+    destroy() { app.destroy({ removeView: true }, { children: true }) },
   }
 }
