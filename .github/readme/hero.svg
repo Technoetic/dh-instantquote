@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="840" height="260" viewBox="0 0 840 260" role="img">
-  <title>DH InstantQuote — RFQ 한 줄이면 — 설계사양 · BOM · 견적 · 납기가 한 화면에</title>
+  <title>DH InstantQuote — 변압기 견적 예시 화면(모든 값은 샘플)</title>
   <defs><linearGradient id="heroBar" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#22D3EE"/><stop offset="50%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#C77B3B"/></linearGradient><linearGradient id="heroGlow" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#22D3EE" stop-opacity="0.14"/><stop offset="55%" stop-color="#F59E0B" stop-opacity="0.10"/><stop offset="100%" stop-color="#0B0F1A" stop-opacity="0"/></linearGradient></defs>
   <rect width="840" height="260" rx="14" fill="#0B0F1A" stroke="#27304A" stroke-width="1.5"/>
   <rect width="840" height="260" rx="14" fill="url(#heroGlow)"/>
@@ -30,13 +30,13 @@
   <circle cx="734" cy="112" r="52" fill="none" stroke="#F59E0B" stroke-width="3" stroke-opacity="0.6" stroke-dasharray="24 8"/>
   <circle cx="734" cy="112" r="28" fill="none" stroke="#C77B3B" stroke-width="3" stroke-opacity="0.85"/>
   <circle cx="734" cy="112" r="8" fill="#22D3EE"/>
-  <text x="42" y="54" fill="#22D3EE" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="1.5">변압기 제조사를 위한 AI 견적 엔진 · 컨셉 데모</text>
+  <text x="42" y="54" fill="#22D3EE" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="1.5">변압기 견적 예시 화면 · 2026년 6월 공개 예시 · 모든 값은 샘플</text>
   <text x="42" y="114" fill="#F8FAFC" font-family="ui-sans-serif, system-ui, Segoe UI, Arial, sans-serif" font-size="40" font-weight="800">DH InstantQuote</text>
-  <text x="42" y="154" fill="#CBD5E1" font-family="ui-sans-serif, system-ui, Segoe UI, Arial, sans-serif" font-size="17">RFQ 한 줄이면 — 설계사양 · BOM · 견적 · 납기가 한 화면에</text>
+  <text x="42" y="154" fill="#CBD5E1" font-family="ui-sans-serif, system-ui, Segoe UI, Arial, sans-serif" font-size="17">요청 사양 한 줄에서 설계 · 자재 · 견적 · 납기까지, 한 화면으로 봅니다</text>
   <rect x="42" y="198" width="98" height="30" rx="6" fill="#00F5D4"/><text x="91.0" y="218" text-anchor="middle" fill="#0B0F1A" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">SVELTE 5</text>
   <rect x="152" y="198" width="179" height="30" rx="6" fill="#FF2E93"/><text x="241.5" y="218" text-anchor="middle" fill="#0B0F1A" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">PIXI.JS 8 · WEBGL</text>
   <rect x="343" y="198" width="107" height="30" rx="6" fill="#C8FF00"/><text x="396.5" y="218" text-anchor="middle" fill="#0B0F1A" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">ECHARTS 5</text>
-  <rect x="462" y="198" width="84" height="30" rx="6" fill="#FFBB54"/><text x="504.0" y="218" text-anchor="middle" fill="#0B0F1A" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">VITE 5</text>
+  <rect x="462" y="198" width="84" height="30" rx="6" fill="#FFBB54"/><text x="504.0" y="218" text-anchor="middle" fill="#0B0F1A" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">VITE 6</text>
   <rect x="558" y="198" width="116" height="30" rx="6" fill="#C084FC"/><text x="616.0" y="218" text-anchor="middle" fill="#0B0F1A" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">TYPESCRIPT</text>
   <rect x="686" y="198" width="134" height="30" rx="6" fill="#38BDF8"/><text x="753.0" y="218" text-anchor="middle" fill="#0B0F1A" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">GITHUB PAGES</text>
 </svg>

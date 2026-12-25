@@ -9,14 +9,20 @@ function colorFor(m: number): number {
   if (m >= 4) return 0xF59E0B
   return 0xDC2626
 }
+// 0%는 왼쪽 끝, 14%는 오른쪽 끝. 화면은 아래로 갈수록 y가 커지므로 π → 2π로 돌아야 위쪽 반원이 된다
 const angFor = (m: number) => {
   const clamped = Math.min(MAX, Math.max(MIN, m))
-  return Math.PI - ((clamped - MIN) / (MAX - MIN)) * Math.PI
+  return Math.PI + ((clamped - MIN) / (MAX - MIN)) * Math.PI
 }
 
 interface Spark { x: number; y: number; vx: number; vy: number; life: number; color: number }
 
-export async function mountGauge(el: HTMLElement): Promise<GaugeHandle> {
+// 값이 바뀐 뒤 이 시간이 지나면 바늘을 제자리에 두고 멈춘다(WCAG 2.2.2: 5초 안). 보통은 그보다 먼저 멈춘다
+const MOVE_MS = 4500
+const REST = 0.005   // 바늘이 목표에 이만큼(%p) 가까워지고 느려지면 멈춘 것으로 본다
+
+/** 값이 바뀔 때만 움직이고 멈춘 뒤에는 다시 그리지 않는다. still이면 바늘이 흔들리지 않고 값이 바뀔 때 한 번만 다시 그린다(움직임 줄이기). */
+export async function mountGauge(el: HTMLElement, still = false): Promise<GaugeHandle> {
   const app = new Application()
   await app.init({ backgroundAlpha: 0, antialias: true, resizeTo: el, resolution: 2, autoDensity: true })
   el.appendChild(app.canvas)
@@ -24,8 +30,8 @@ export async function mountGauge(el: HTMLElement): Promise<GaugeHandle> {
   const W = app.screen.width
   const H = app.screen.height
   const cx = W / 2
-  const cy = H * 0.84
-  const R = Math.min(W * 0.42, H * 0.72)
+  const cy = H * 0.7
+  const R = Math.min(W * 0.42, cy - 16)
 
   // --- 콕핏 백드롭 ---
   const backdrop = createCockpitBackdrop(W, H)
@@ -86,7 +92,7 @@ export async function mountGauge(el: HTMLElement): Promise<GaugeHandle> {
   const label = new Text({
     text: '', style: { fill: 0xE5EDF5, fontSize: 24, fontFamily: 'JetBrains Mono, monospace', fontWeight: '600' },
   })
-  label.anchor.set(0.5, 0.5); label.x = cx; label.y = cy - R * 0.30
+  label.anchor.set(0.5, 0.5); label.x = cx; label.y = cy + 23   // 바늘과 겹치지 않게 축 아래에 둔다
   app.stage.addChild(label)
 
   // --- 상태 (스프링) ---
@@ -94,6 +100,7 @@ export async function mountGauge(el: HTMLElement): Promise<GaugeHandle> {
   let cur = 8
   let vel = 0
   let prevForCross = 8
+  let since = 0   // 값이 바뀐 뒤 지난 시간(ms)
 
   function emitSparks(ang: number, color: number) {
     const tipX = cx + Math.cos(ang) * (R - 18)
@@ -131,7 +138,7 @@ export async function mountGauge(el: HTMLElement): Promise<GaugeHandle> {
     // fill 아크 + 글로우
     for (const gg of [fill, fillGlow]) {
       gg.clear()
-      gg.arc(cx, cy, R, Math.PI, ang, true).stroke({ color: col, width: 14, cap: 'round' })
+      gg.arc(cx, cy, R, Math.PI, ang).stroke({ color: col, width: 14, cap: 'round' })
     }
 
     // 바늘
@@ -147,19 +154,35 @@ export async function mountGauge(el: HTMLElement): Promise<GaugeHandle> {
     needleTip.clear()
     needleTip.circle(tx, ty, 7).fill({ color: col })
 
-    label.text = `${cur.toFixed(1)}%`
+    label.text = `${(Math.round(cur * 10) / 10 || 0).toFixed(1)}%`   // 0 근처에서 '-0.0%'가 되지 않게
     label.style.fill = col
+
+    // 위험 경고색 (마진 < 4%): 호흡 제거 → 카드 하단 고정 그라데이션(계기 톤)
+    vignette.clear()
+    if (cur < 4) {
+      const bands = 8
+      for (let i = 0; i < bands; i++) {
+        const y = H * (0.6 + (0.4 * i) / bands)
+        const a = 0.012 * (i + 1)
+        vignette.rect(0, y, W, H / bands + 1).fill({ color: 0xDC2626, alpha: a })
+      }
+    }
   }
 
-  app.ticker.add((t) => {
-    const dt = t.deltaMS
-    backdrop.tick(dt)
+  if (still) app.ticker.stop()
+  else app.ticker.add((t) => {
+    const dt = t.elapsedMS   // deltaMS는 느린 기기에서 100ms로 잘려 실제 시간보다 늦게 간다
+    since += dt
+    const timeUp = since >= MOVE_MS
+    const backdropMoving = backdrop.tick(dt)
 
     // 스프링 (언더댐핑)
     const k = 0.12, damp = 0.78
     vel += (target - cur) * k
     vel *= damp
     cur += vel
+    const rested = timeUp || (Math.abs(target - cur) < REST && Math.abs(vel) < REST)
+    if (rested) { cur = target; vel = 0 }
 
     // 임계 교차 감지 → 스파크
     for (const thr of [4, 8]) {
@@ -175,7 +198,7 @@ export async function mountGauge(el: HTMLElement): Promise<GaugeHandle> {
     // 스파크 업데이트
     for (const p of sparkPool) {
       if (p.s.life <= 0) continue
-      p.s.life -= dt / 500
+      p.s.life = timeUp ? 0 : p.s.life - dt / 500
       p.s.vy += 0.06
       p.s.x += p.s.vx
       p.s.y += p.s.vy
@@ -183,26 +206,27 @@ export async function mountGauge(el: HTMLElement): Promise<GaugeHandle> {
       p.g.x = p.s.x; p.g.y = p.s.y; p.g.alpha = p.s.life
     }
 
-    // 위험 경고색 (마진 < 4%): 호흡 제거 → 카드 하단 고정 그라데이션(계기 톤)
-    vignette.clear()
-    if (cur < 4) {
-      const bands = 8
-      for (let i = 0; i < bands; i++) {
-        const y = H * (0.6 + (0.4 * i) / bands)
-        const a = 0.012 * (i + 1)
-        vignette.rect(0, y, W, H / bands + 1).fill({ color: 0xDC2626, alpha: a })
-      }
-    }
-
     render()
+    if (rested && !backdropMoving && sparkPool.every(p => p.s.life <= 0)) app.ticker.stop()   // 이번 장면까지는 그려진다
   })
 
-  function update(marginPct: number) { target = marginPct }
+  function update(marginPct: number) {
+    if (still) {
+      cur = target = marginPct
+      render()
+      app.render()
+    } else if (marginPct !== target) {
+      target = marginPct
+      since = 0
+      app.ticker.start()   // 멈춰 있었다면 다시 움직인다
+    }
+  }
   update(8)
   cur = 8 // 첫 표시는 즉시
 
   return {
     update,
-    destroy() { app.destroy(true, { children: true }) },
+    // 첫 인자를 true로 주면 다른 카드가 함께 쓰는 PixiJS 자원까지 비워져 그 카드가 멈춘다
+    destroy() { app.destroy({ removeView: true }, { children: true }) },
   }
 }

@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="420" viewBox="0 0 760 420" role="img">
-  <title>예시 3종 프로필</title>
+  <title>예시 3종 비교(샘플)</title>
   <rect width="760" height="420" rx="12" fill="#0B0F1A" stroke="#27304A" stroke-width="1.5"/>
   <defs><clipPath id="clipCard"><rect width="760" height="420" rx="12"/></clipPath></defs><rect x="0" y="0" width="760" height="5" rx="2" fill="#338ced" clip-path="url(#clipCard)"/>
-  <text x="26" y="38" fill="#F8FAFC" font-family="ui-sans-serif, system-ui, Segoe UI, Arial, sans-serif" font-size="19" font-weight="700">예시 3종 프로필</text>
+  <text x="26" y="38" fill="#F8FAFC" font-family="ui-sans-serif, system-ui, Segoe UI, Arial, sans-serif" font-size="19" font-weight="700">예시 3종 비교(샘플)</text>
   <text x="734" y="38" text-anchor="end" fill="#338ced" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" font-weight="700">축마다 최댓값 = 100</text>
   <polygon points="248.0,193.5 275.0,206.5 281.6,235.7 263.0,259.1 233.0,259.1 214.4,235.7 221.0,206.5" fill="none" stroke="#475569" stroke-width="1.2"/>
   <polygon points="248.0,159.0 301.9,185.0 315.3,243.4 277.9,290.2 218.1,290.2 180.7,243.4 194.1,185.0" fill="none" stroke="#475569" stroke-width="1.2"/>
@@ -22,24 +22,24 @@
   <text x="90.1" y="268.0" text-anchor="end" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">기준 마진율</text>
   <line x1="248" y1="228" x2="140.1" y2="142.0" stroke="#475569" stroke-width="1"/>
   <text x="121.3" y="131.0" text-anchor="end" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">표준 납기</text>
-  <polygon points="248.0,90.0 355.9,142.0 363.8,254.4 292.9,321.3 188.1,352.3 123.8,256.3 151.7,151.2" fill="#338ced" fill-opacity="0.22" stroke="#338ced" stroke-width="2.6"/>
+  <polygon points="248.0,90.0 355.9,142.0 363.8,254.4 292.9,321.3 188.1,352.3 123.8,256.3 158.1,156.3" fill="#338ced" fill-opacity="0.22" stroke="#338ced" stroke-width="2.6"/>
   <circle cx="248.0" cy="90.0" r="4" fill="#338ced" stroke="#0B0F1A" stroke-width="1.5"/>
   <circle cx="355.9" cy="142.0" r="4" fill="#338ced" stroke="#0B0F1A" stroke-width="1.5"/>
   <circle cx="363.8" cy="254.4" r="4" fill="#338ced" stroke="#0B0F1A" stroke-width="1.5"/>
   <circle cx="292.9" cy="321.3" r="4" fill="#338ced" stroke="#0B0F1A" stroke-width="1.5"/>
   <circle cx="188.1" cy="352.3" r="4" fill="#338ced" stroke="#0B0F1A" stroke-width="1.5"/>
   <circle cx="123.8" cy="256.3" r="4" fill="#338ced" stroke="#0B0F1A" stroke-width="1.5"/>
-  <circle cx="151.7" cy="151.2" r="4" fill="#338ced" stroke="#0B0F1A" stroke-width="1.5"/>
+  <circle cx="158.1" cy="156.3" r="4" fill="#338ced" stroke="#0B0F1A" stroke-width="1.5"/>
   <rect x="490" y="99" width="14" height="14" rx="3" fill="#338ced"/>
   <text x="514" y="110" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">데이터센터</text>
-  <polygon points="248.0,159.0 355.9,142.0 363.8,254.4 277.9,290.2 214.6,297.3 113.5,258.7 163.2,160.4" fill="#e24d8b" fill-opacity="0.22" stroke="#e24d8b" stroke-width="2.6"/>
+  <polygon points="248.0,159.0 355.9,142.0 363.8,254.4 277.9,290.2 214.6,297.3 113.5,258.7 176.1,170.6" fill="#e24d8b" fill-opacity="0.22" stroke="#e24d8b" stroke-width="2.6"/>
   <circle cx="248.0" cy="159.0" r="4" fill="#e24d8b" stroke="#0B0F1A" stroke-width="1.5"/>
   <circle cx="355.9" cy="142.0" r="4" fill="#e24d8b" stroke="#0B0F1A" stroke-width="1.5"/>
   <circle cx="363.8" cy="254.4" r="4" fill="#e24d8b" stroke="#0B0F1A" stroke-width="1.5"/>
   <circle cx="277.9" cy="290.2" r="4" fill="#e24d8b" stroke="#0B0F1A" stroke-width="1.5"/>
   <circle cx="214.6" cy="297.3" r="4" fill="#e24d8b" stroke="#0B0F1A" stroke-width="1.5"/>
   <circle cx="113.5" cy="258.7" r="4" fill="#e24d8b" stroke="#0B0F1A" stroke-width="1.5"/>
-  <circle cx="163.2" cy="160.4" r="4" fill="#e24d8b" stroke="#0B0F1A" stroke-width="1.5"/>
+  <circle cx="176.1" cy="170.6" r="4" fill="#e24d8b" stroke="#0B0F1A" stroke-width="1.5"/>
   <rect x="490" y="133" width="14" height="14" rx="3" fill="#e24d8b"/>
   <text x="514" y="144" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">지하주차장</text>
   <polygon points="248.0,124.5 279.1,203.2 382.5,258.7 307.9,352.3 195.5,336.9 141.6,252.3 140.1,142.0" fill="#0aac23" fill-opacity="0.22" stroke="#0aac23" stroke-width="2.6"/>

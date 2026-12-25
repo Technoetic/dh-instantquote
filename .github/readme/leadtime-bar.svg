@@ -1,31 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="336" viewBox="0 0 800 336" role="img">
-  <title>공정 종료일 · 표준 vs 긴급</title>
+  <title>공정 종료일(샘플) · 표준과 긴급</title>
   <rect width="800" height="336" rx="12" fill="#0B0F1A" stroke="#27304A" stroke-width="1.5"/>
   <defs><clipPath id="clipCard"><rect width="800" height="336" rx="12"/></clipPath></defs><rect x="0" y="0" width="800" height="5" rx="2" fill="#0891B2" clip-path="url(#clipCard)"/>
-  <text x="26" y="38" fill="#F8FAFC" font-family="ui-sans-serif, system-ui, Segoe UI, Arial, sans-serif" font-size="19" font-weight="700">공정 종료일 · 표준 vs 긴급</text>
+  <text x="26" y="38" fill="#F8FAFC" font-family="ui-sans-serif, system-ui, Segoe UI, Arial, sans-serif" font-size="19" font-weight="700">공정 종료일(샘플) · 표준과 긴급</text>
   <text x="774" y="38" text-anchor="end" fill="#0891B2" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" font-weight="700">예시 3종 · 단위 일</text>
   <text x="187" y="88" text-anchor="end" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">데이터센터 · 표준</text>
   <rect x="199" y="70" width="471" height="26" rx="6" fill="#131621"/>
-  <rect x="199" y="70" width="421" height="26" rx="6" fill="#0891B2"/>
+  <rect x="199" y="70" width="392" height="26" rx="6" fill="#0891B2"/>
   <text x="682" y="88" fill="#0891B2" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">25일</text>
   <text x="187" y="130" text-anchor="end" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">데이터센터 · 긴급</text>
   <rect x="199" y="112" width="471" height="26" rx="6" fill="#131621"/>
-  <rect x="199" y="112" width="303" height="26" rx="6" fill="#D97706"/>
-  <text x="682" y="130" fill="#D97706" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">18일</text>
+  <rect x="199" y="112" width="236" height="26" rx="6" fill="#D97706"/>
+  <text x="682" y="130" fill="#D97706" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">15일</text>
   <text x="187" y="172" text-anchor="end" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">지하주차장 · 표준</text>
   <rect x="199" y="154" width="471" height="26" rx="6" fill="#131621"/>
-  <rect x="199" y="154" width="370" height="26" rx="6" fill="#0891B2"/>
-  <text x="682" y="172" fill="#0891B2" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">22일</text>
+  <rect x="199" y="154" width="314" height="26" rx="6" fill="#0891B2"/>
+  <text x="682" y="172" fill="#0891B2" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">20일</text>
   <text x="187" y="214" text-anchor="end" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">지하주차장 · 긴급</text>
   <rect x="199" y="196" width="471" height="26" rx="6" fill="#131621"/>
-  <rect x="199" y="196" width="252" height="26" rx="6" fill="#D97706"/>
-  <text x="682" y="214" fill="#D97706" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">15일</text>
+  <rect x="199" y="196" width="157" height="26" rx="6" fill="#D97706"/>
+  <text x="682" y="214" fill="#D97706" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">10일</text>
   <text x="187" y="256" text-anchor="end" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">해상용 · 표준</text>
   <rect x="199" y="238" width="471" height="26" rx="6" fill="#131621"/>
   <rect x="199" y="238" width="471" height="26" rx="6" fill="#0891B2"/>
-  <text x="682" y="256" fill="#0891B2" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">28일</text>
+  <text x="682" y="256" fill="#0891B2" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">30일</text>
   <text x="187" y="298" text-anchor="end" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">해상용 · 긴급</text>
   <rect x="199" y="280" width="471" height="26" rx="6" fill="#131621"/>
-  <rect x="199" y="280" width="353" height="26" rx="6" fill="#D97706"/>
-  <text x="682" y="298" fill="#D97706" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">21일</text>
+  <rect x="199" y="280" width="236" height="26" rx="6" fill="#D97706"/>
+  <text x="682" y="298" fill="#D97706" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">15일</text>
 </svg>

@@ -1,4 +1,4 @@
-import { Application, Container, Graphics, Text, BlurFilter } from 'pixi.js'
+import { Application, Container, Graphics, BlurFilter } from 'pixi.js'
 import { createCockpitBackdrop } from './cockpitBackdrop'
 import type { SpecResult } from '../data/rfqPresets'
 
@@ -6,7 +6,12 @@ export interface CutawayHandle { destroy: () => void }
 
 interface FlowDot { g: Graphics; side: -1 | 1; phase: number }
 
-export async function mountCutaway(el: HTMLElement, spec: SpecResult): Promise<CutawayHandle> {
+// 조립과 흐름은 이 시간 안에 끝나고 멈춘 모습으로 남는다(WCAG 2.2.2: 5초 안). 끝나기 1초 전부터 느려진다
+const MOVE_MS = 4500
+const SLOW_MS = 1000
+
+/** 한 번 움직인 뒤 멈춘다. still이면 조립이 끝난 모습을 한 번만 그리고 멈춘다(움직임 줄이기). */
+export async function mountCutaway(el: HTMLElement, spec: SpecResult, still = false): Promise<CutawayHandle> {
   const app = new Application()
   await app.init({ background: '#0A1019', antialias: true, resizeTo: el, resolution: 2, autoDensity: true })
   el.appendChild(app.canvas)
@@ -21,7 +26,11 @@ export async function mountCutaway(el: HTMLElement, spec: SpecResult): Promise<C
   app.stage.addChild(backdrop.container)
   backdrop.boot()
 
+  // 단면도는 폭 256px로 그린다. 자리가 더 좁으면 양쪽이 잘리지 않게 줄인다
   const stage = new Container()
+  stage.pivot.set(cx, cy)
+  stage.position.set(cx, cy)
+  stage.scale.set(Math.min(1, W / 264))
   app.stage.addChild(stage)
 
   // --- 절연등급/냉각 파싱 (열지도용) ---
@@ -137,13 +146,6 @@ export async function mountCutaway(el: HTMLElement, spec: SpecResult): Promise<C
   bushGlow.blendMode = 'add'
   live.addChild(bushGlow)
 
-  const cap = new Text({
-    text: '몰드 변압기 단면 · 통전 개념도(DEMO)',
-    style: { fill: 0x7C8BA1, fontSize: 12, fontFamily: 'JetBrains Mono, monospace' },
-  })
-  cap.anchor.set(0.5, 0); cap.x = cx; cap.y = cy + 118; cap.alpha = 0
-  stage.addChild(cap)
-
   // 권선 타원 경로 샘플 (반경 기준 중간 링)
   const windPoint = (side: number, t: number) => {
     const ox = cx + side * 62
@@ -152,12 +154,13 @@ export async function mountCutaway(el: HTMLElement, spec: SpecResult): Promise<C
   }
 
   let t = 0
+  let flow = 0   // 흐름이 나아간 시간. 끝날 때가 되면 t보다 느리게 간다
   const completeT = 160 + layers.length * 240 + 320
 
-  app.ticker.add((tk) => {
-    const dt = tk.deltaMS
+  function frame(dt: number) {
     t += dt
-    backdrop.tick(dt)
+    const step = dt * Math.min(1, Math.max(0, (MOVE_MS - t) / SLOW_MS))
+    flow += step
 
     // 조립 페이즈
     layers.forEach((c, idx) => {
@@ -167,12 +170,11 @@ export async function mountCutaway(el: HTMLElement, spec: SpecResult): Promise<C
       c.alpha = eased
       c.scale.set(0.9 + 0.1 * eased)
     })
-    cap.alpha = Math.min(1, Math.max(0, (t - completeT + 200) / 400))
 
     // 활선 페이즈
     if (t > completeT) {
       live.alpha = Math.min(1, (t - completeT) / 500)
-      const tt = t / 1000
+      const tt = flow / 1000
 
       // 열지도 호흡 (0.8Hz)
       const heatPulse = 0.35 + Math.abs(Math.sin(tt * Math.PI * 0.8)) * (hasAF ? 0.2 : 0.35)
@@ -180,7 +182,7 @@ export async function mountCutaway(el: HTMLElement, spec: SpecResult): Promise<C
 
       // 권선 통전 입자 (좌=위→아래, 우=아래→위)
       dots.forEach((d) => {
-        d.phase = (d.phase + dt / 1800) % 1
+        d.phase = (d.phase + step / 1800) % 1
         const tparam = d.side < 0 ? d.phase : 1 - d.phase
         const p = windPoint(d.side, tparam)
         d.g.x = p.x; d.g.y = p.y
@@ -205,7 +207,7 @@ export async function mountCutaway(el: HTMLElement, spec: SpecResult): Promise<C
 
       // 냉각 입자 (위로 상승)
       coolDots.forEach((c) => {
-        c.t = (c.t + dt / 2600) % 1
+        c.t = (c.t + step / 2600) % 1
         c.g.x = cx + c.side * 62
         c.g.y = cy + 72 - c.t * 150
         c.g.alpha = Math.sin(c.t * Math.PI) * 0.6
@@ -218,9 +220,23 @@ export async function mountCutaway(el: HTMLElement, spec: SpecResult): Promise<C
         bushGlow.circle(cx + bx, cy - 112, 6).fill({ color: 0x22D3EE, alpha: b })
       })
     }
-  })
+  }
+
+  if (still) {
+    app.ticker.stop()
+    frame(completeT + 500)
+    app.render()
+  } else {
+    // deltaMS는 느린 기기에서 100ms로 잘리므로 실제로 지난 시간(elapsedMS)으로 센다
+    app.ticker.add((tk) => {
+      const backdropMoving = backdrop.tick(tk.elapsedMS)
+      frame(tk.elapsedMS)
+      if (t >= MOVE_MS && !backdropMoving) app.ticker.stop()   // 이번 장면까지는 그려진다
+    })
+  }
 
   return {
-    destroy() { app.destroy(true, { children: true }) },
+    // 첫 인자를 true로 주면 다른 카드가 함께 쓰는 PixiJS 자원까지 비워져 그 카드가 멈춘다
+    destroy() { app.destroy({ removeView: true }, { children: true }) },
   }
 }
